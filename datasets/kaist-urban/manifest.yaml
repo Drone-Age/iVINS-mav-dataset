@@ -1,0 +1,38 @@
+schema_version: 1
+dataset: kaist-urban
+profile: null
+status: available
+description: "KAIST Complex Urban autonomous-driving sequences cataloged by OpenVINS."
+homepage: "https://sites.google.com/view/complex-urban-dataset"
+source:
+  title: "OpenVINS Supported Datasets"
+  url: "https://docs.openvins.com/gs-datasets.html"
+download_formats:
+  ros_bag: {status: not-available, url: null}
+  ros_bag2: {status: not-available, url: null}
+recordings:
+  - id: urban-28
+    standard_id: ku.u.28
+    length_km: 11.47
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://github.com/rpng/open_vins/tree/master/ov_data/kaist"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/kaist"
+  - id: urban-32
+    standard_id: ku.u.32
+    length_km: 7.30
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://github.com/rpng/open_vins/tree/master/ov_data/kaist"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/kaist"
+  - id: urban-38
+    standard_id: ku.u.38
+    length_km: 11.42
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://github.com/rpng/open_vins/tree/master/ov_data/kaist"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/kaist"
+  - id: urban-39
+    standard_id: ku.u.39
+    length_km: 11.06
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://github.com/rpng/open_vins/tree/master/ov_data/kaist"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/kaist"
+maintainer_notes: "Download links intentionally resolve through the official OpenVINS catalog; no recordings are stored here."

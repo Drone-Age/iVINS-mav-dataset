@@ -1,9 +1,68 @@
 schema_version: 1
 dataset: euroc
 profile: null
-status: placeholder
-description: "Registry placeholder for EuRoC MAV sequences."
+status: available
+description: "EuRoC MAV sequences cataloged by OpenVINS."
 homepage: "https://projects.asl.ethz.ch/datasets/doku.php?id=kmavvisualinertialdatasets"
-recordings: []
-maintainer_notes: "Add reviewed per-sequence download, ground-truth, checksum, and license metadata."
-
+source:
+  title: "OpenVINS Supported Datasets"
+  url: "https://docs.openvins.com/gs-datasets.html"
+recordings:
+  - id: V1_01_easy
+    standard_id: e.1.1.e
+    length_m: 58
+    ros_bag: {status: verified, url: "http://robotics.ethz.ch/~asl-datasets/ijrr_euroc_mav_dataset/vicon_room1/V1_01_easy/V1_01_easy.bag"}
+    ros_bag2: {status: verified, url: "https://drive.google.com/file/d/1LFrdiMU6UBjtFfXPHzjJ4L7iDIXcdhvh/view?usp=drive_link"}
+  - id: V1_02_medium
+    standard_id: e.1.2.m
+    length_m: 76
+    ros_bag: {status: verified, url: "http://robotics.ethz.ch/~asl-datasets/ijrr_euroc_mav_dataset/vicon_room1/V1_02_medium/V1_02_medium.bag"}
+    ros_bag2: {status: verified, url: "https://drive.google.com/file/d/1rlGSy7h38ucm8jr8ssH-sJPX84JfkBtX/view?usp=drive_link"}
+  - id: V1_03_difficult
+    standard_id: e.1.3.d
+    length_m: 79
+    ros_bag: {status: verified, url: "http://robotics.ethz.ch/~asl-datasets/ijrr_euroc_mav_dataset/vicon_room1/V1_03_difficult/V1_03_difficult.bag"}
+    ros_bag2: {status: verified, url: "https://drive.google.com/file/d/1Gy1zc4LaMlwsLpXBqOIci6Y3cV_5r-0k/view?usp=drive_link"}
+  - id: V2_01_easy
+    standard_id: e.2.1.e
+    length_m: 37
+    ros_bag: {status: verified, url: "http://robotics.ethz.ch/~asl-datasets/ijrr_euroc_mav_dataset/vicon_room2/V2_01_easy/V2_01_easy.bag"}
+    ros_bag2: {status: verified, url: "https://drive.google.com/file/d/1KAkE8Ptq3eSQlXMozJgzNIAVUBH3h0FP/view?usp=drive_link"}
+  - id: V2_02_medium
+    standard_id: e.2.2.m
+    length_m: 83
+    ros_bag: {status: verified, url: "http://robotics.ethz.ch/~asl-datasets/ijrr_euroc_mav_dataset/vicon_room2/V2_02_medium/V2_02_medium.bag"}
+    ros_bag2: {status: verified, url: "https://drive.google.com/file/d/1Gj4psmvcAwYwCp4T4CQH-d2ZVJ09d3x2/view?usp=drive_link"}
+  - id: V2_03_difficult
+    standard_id: e.2.3.d
+    length_m: 86
+    ros_bag: {status: verified, url: "http://robotics.ethz.ch/~asl-datasets/ijrr_euroc_mav_dataset/vicon_room2/V2_03_difficult/V2_03_difficult.bag"}
+    ros_bag2: {status: verified, url: "https://drive.google.com/file/d/1ohWd0JqDvVhTqjOS5MqHafit5MPdlbff/view?usp=drive_link"}
+  - id: MH_01_easy
+    standard_id: e.mh.1.e
+    length_m: 80
+    ros_bag: {status: verified, url: "http://robotics.ethz.ch/~asl-datasets/ijrr_euroc_mav_dataset/machine_hall/MH_01_easy/MH_01_easy.bag"}
+    ros_bag2: {status: verified, url: "https://drive.google.com/file/d/1UP4nkuSEOQECZTswwh9BPgfMl-dnDstA/view?usp=drive_link"}
+  - id: MH_02_easy
+    standard_id: e.mh.2.e
+    length_m: 73
+    ros_bag: {status: verified, url: "http://robotics.ethz.ch/~asl-datasets/ijrr_euroc_mav_dataset/machine_hall/MH_02_easy/MH_02_easy.bag"}
+    ros_bag2: {status: verified, url: "https://drive.google.com/file/d/1wWZgZCqYz6zzzTXS0iqvQCP-cWfFuGLK/view?usp=drive_link"}
+  - id: MH_03_medium
+    standard_id: e.mh.3.m
+    length_m: 131
+    ros_bag: {status: verified, url: "http://robotics.ethz.ch/~asl-datasets/ijrr_euroc_mav_dataset/machine_hall/MH_03_medium/MH_03_medium.bag"}
+    ros_bag2: {status: verified, url: "https://drive.google.com/file/d/1er07gZ8rso8R3Su00hJMm_GZ4z1n9Rpq/view?usp=drive_link"}
+  - id: MH_04_difficult
+    standard_id: e.mh.4.d
+    length_m: 92
+    ros_bag: {status: verified, url: "http://robotics.ethz.ch/~asl-datasets/ijrr_euroc_mav_dataset/machine_hall/MH_04_difficult/MH_04_difficult.bag"}
+    ros_bag2: {status: verified, url: "https://drive.google.com/file/d/1eC8joRXo1rh0wzOpq3e-B4dQ8-w6wZYz/view?usp=drive_link"}
+  - id: MH_05_difficult
+    standard_id: e.mh.5.d
+    length_m: 98
+    ros_bag: {status: verified, url: "http://robotics.ethz.ch/~asl-datasets/ijrr_euroc_mav_dataset/machine_hall/MH_05_difficult/MH_05_difficult.bag"}
+    ros_bag2: {status: verified, url: "https://drive.google.com/file/d/1zoN94K1Afrp7HXSduRLkJBiEjPKdk1UA/view?usp=drive_link"}
+ground_truth_url: "https://github.com/rpng/open_vins/tree/master/ov_data/euroc_mav"
+openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/euroc_mav"
+maintainer_notes: "Links and lengths are transcribed from the official OpenVINS Supported Datasets catalog."

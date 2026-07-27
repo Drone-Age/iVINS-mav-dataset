@@ -1,0 +1,56 @@
+schema_version: 1
+dataset: rpng-openvins
+profile: null
+status: available
+description: "RPNG OpenVINS ArUco and Ironsides sequences."
+homepage: "https://docs.openvins.com/gs-datasets.html"
+source:
+  title: "OpenVINS Supported Datasets"
+  url: "https://docs.openvins.com/gs-datasets.html"
+download_formats:
+  ros_bag: {status: catalog-only, url: "https://docs.openvins.com/gs-datasets.html"}
+  ros_bag2: {status: not-published, url: null}
+recordings:
+  - id: aruco-room-01
+    standard_id: ro.ar.1
+    length_m: 27
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: null
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/rpng_aruco"
+    notes: "OpenVINS documents no ground truth for this sequence."
+  - id: aruco-room-02
+    standard_id: ro.ar.2
+    length_m: 93
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: null
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/rpng_aruco"
+    notes: "OpenVINS documents no ground truth for this sequence."
+  - id: aruco-hallway-01
+    standard_id: ro.ah.1
+    length_m: 190
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: null
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/rpng_aruco"
+    notes: "OpenVINS documents no ground truth for this sequence."
+  - id: aruco-hallway-02
+    standard_id: ro.ah.2
+    length_m: 105
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: null
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/rpng_aruco"
+    notes: "OpenVINS documents no ground truth for this sequence."
+  - id: neighborhood-01
+    standard_id: ro.n.1
+    length_m: 2300
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: null
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/rpng_ironsides"
+    notes: "OpenVINS documents no ground truth; GPS messages may be present."
+  - id: neighborhood-02
+    standard_id: ro.n.2
+    length_m: 7400
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: null
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/rpng_ironsides"
+    notes: "OpenVINS documents no ground truth; GPS messages may be present."
+maintainer_notes: "Download links intentionally resolve through the official OpenVINS catalog; no recordings are stored here."

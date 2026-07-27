@@ -1,0 +1,74 @@
+schema_version: 1
+dataset: uzh-fpv
+profile: null
+status: available
+description: "UZH-FPV indoor drone-racing visual-inertial sequences cataloged by OpenVINS."
+homepage: "https://fpv.ifi.uzh.ch/"
+source:
+  title: "OpenVINS Supported Datasets"
+  url: "https://docs.openvins.com/gs-datasets.html"
+download_formats:
+  ros_bag: {status: catalog-only, url: "https://docs.openvins.com/gs-datasets.html"}
+  ros_bag2: {status: not-published, url: null}
+recordings:
+  - id: indoor-5
+    standard_id: u.i.5
+    length_m: 157
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://docs.openvins.com/gs-datasets.html"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/uzhfpv_indoor"
+  - id: indoor-6
+    standard_id: u.i.6
+    length_m: 204
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://docs.openvins.com/gs-datasets.html"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/uzhfpv_indoor"
+  - id: indoor-7
+    standard_id: u.i.7
+    length_m: 314
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://docs.openvins.com/gs-datasets.html"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/uzhfpv_indoor"
+  - id: indoor-9
+    standard_id: u.i.9
+    length_m: 136
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://docs.openvins.com/gs-datasets.html"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/uzhfpv_indoor"
+  - id: indoor-10
+    standard_id: u.i.10
+    length_m: 129
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://docs.openvins.com/gs-datasets.html"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/uzhfpv_indoor"
+  - id: indoor-45deg-2
+    standard_id: u.i45.2
+    length_m: 207
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://docs.openvins.com/gs-datasets.html"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/uzhfpv_indoor_45"
+  - id: indoor-45deg-4
+    standard_id: u.i45.4
+    length_m: 164
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://docs.openvins.com/gs-datasets.html"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/uzhfpv_indoor_45"
+  - id: indoor-45deg-12
+    standard_id: u.i45.12
+    length_m: 112
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://docs.openvins.com/gs-datasets.html"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/uzhfpv_indoor_45"
+  - id: indoor-45deg-13
+    standard_id: u.i45.13
+    length_m: 159
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://docs.openvins.com/gs-datasets.html"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/uzhfpv_indoor_45"
+  - id: indoor-45deg-14
+    standard_id: u.i45.14
+    length_m: 211
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://docs.openvins.com/gs-datasets.html"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/uzhfpv_indoor_45"
+maintainer_notes: "Per-file download and ground-truth links remain on the official OpenVINS source page to avoid guessing redirected URLs."
