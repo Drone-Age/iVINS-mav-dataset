@@ -8,6 +8,7 @@ import base64
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 import hashlib
+import http.client
 from importlib import metadata as importlib_metadata
 from importlib.util import find_spec
 import json
@@ -18,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.request import Request, urlopen
@@ -30,6 +32,8 @@ except ImportError as exc:  # pragma: no cover - environment error
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RAW_ENV = "IVINS_RAW_ROOT"
+SERVER_ENV = "IVINS_DATASET_SERVER_URL"
+TOKEN_ENV = "IVINS_DATASET_SERVER_TOKEN"
 FORMATS = {"rosbag": ("ros_bag", "data.bag"), "rosbag2": ("ros_bag2", "data")}
 CONVERSIONS = {("rosbag", "rosbag2"): "rosbags"}
 ROSBAGS_REQUIREMENT = "rosbags==0.11.3"
@@ -75,7 +79,7 @@ class CandidateError(CatalogError):
 
 def raw_root(args: argparse.Namespace) -> Path:
     value = args.raw_root or os.environ.get(RAW_ENV)
-    return Path(value).expanduser().resolve() if value else REPO_ROOT.parent / "iVINS-mav-dataset-raw"
+    return Path(value).expanduser().resolve() if value else REPO_ROOT
 
 
 def registry_root(args: argparse.Namespace) -> Path:
@@ -83,6 +87,23 @@ def registry_root(args: argparse.Namespace) -> Path:
 
 
 def load_registry(root: Path) -> dict[str, dict[str, object]]:
+    generated = root / "catalog.json"
+    if generated.exists():
+        snapshot = json.loads(generated.read_text(encoding="utf-8"))
+        if snapshot.get("schema_version") != "1.0":
+            raise CatalogError("unsupported generated catalog schema_version")
+        entries = {}
+        for dataset in snapshot.get("datasets", []):
+            formats = {item["format"]: item for item in dataset.get("artifacts", [])}
+            entries[dataset["id"]] = {
+                "dataset": dataset.get("family", "unknown"),
+                "technical_id": dataset.get("recording", {}).get("name", dataset["id"]),
+                "standard_id": dataset["id"],
+                "server_dataset": dataset,
+                "ros_bag": formats.get("rosbag"),
+                "ros_bag2": formats.get("rosbag2"),
+            }
+        return entries
     entries: dict[str, dict[str, object]] = {}
     for manifest_path in sorted((root / "datasets").glob("**/manifest.yaml")):
         data = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
@@ -105,7 +126,7 @@ def load_registry(root: Path) -> dict[str, dict[str, object]]:
 
 
 def index_path(root: Path) -> Path:
-    return root / "index.json"
+    return root / ".ivins-artifacts.json" if root == REPO_ROOT else root / "index.json"
 
 
 def cache_path(root: Path) -> Path:
@@ -164,6 +185,11 @@ def format_metadata(entry: dict[str, object], requested_format: str) -> dict[str
 
 def artifact_path(root: Path, entry: dict[str, object], requested_format: str) -> Path:
     _, filename = FORMATS[requested_format]
+    if root == REPO_ROOT:
+        return (
+            root / "datasets" / str(entry["dataset"]) / "artifacts"
+            / str(entry["standard_id"]) / requested_format / filename
+        )
     return root / "datasets" / str(entry["dataset"]) / str(entry["standard_id"]) / requested_format / filename
 
 
@@ -964,6 +990,185 @@ def get_entry(entries: dict[str, dict[str, object]], standard_id: str) -> dict[s
         raise CatalogError(f"unknown standard_id: {standard_id}") from exc
 
 
+def server_url(args: argparse.Namespace) -> str:
+    value = args.server_url or os.environ.get(SERVER_ENV, "")
+    if not value:
+        raise CatalogError(f"Dataset Server URL is required (--server-url or {SERVER_ENV})")
+    return value.rstrip("/")
+
+
+def server_request(
+    url: str, method: str = "GET", payload: bytes | None = None,
+    token: str | None = None, content_type: str = "application/json",
+) -> tuple[object, dict[str, str]]:
+    headers = {"Accept": "application/json"}
+    if payload is not None:
+        headers["Content-Type"] = content_type
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request_value = Request(url, data=payload, headers=headers, method=method)
+    try:
+        with urlopen(request_value, timeout=60) as response:
+            body = response.read()
+            response_headers = dict(response.headers.items())
+    except HTTPError as exc:
+        body = exc.read()
+        try:
+            detail = json.loads(body).get("error", {})
+            message = detail.get("message", str(exc))
+        except (json.JSONDecodeError, AttributeError):
+            message = str(exc)
+        raise CatalogError(f"Dataset Server request failed ({exc.code}): {message}") from exc
+    except URLError as exc:
+        raise CatalogError(f"Dataset Server is unreachable: {exc.reason}") from exc
+    if "application/json" in response_headers.get("Content-Type", ""):
+        return json.loads(body), response_headers
+    return body, response_headers
+
+
+def fetch_from_server(
+    args: argparse.Namespace, entry: dict[str, object], requested_format: str, root: Path
+) -> dict[str, object]:
+    dataset = entry.get("server_dataset", {})
+    artifacts = [a for a in dataset.get("artifacts", []) if a.get("format") == requested_format]
+    if not artifacts and requested_format == "rosbag2":
+        if "rosbag2" not in dataset.get("derivable_formats", []):
+            raise CatalogError(f"{entry['standard_id']} rosbag2 is neither published nor derivable")
+        source = fetch_from_server(args, entry, "rosbag", root)
+        return convert_rosbag_to_rosbag2(entry, root, root / source["path"])
+    if not artifacts:
+        raise CatalogError(f"{entry['standard_id']} {requested_format} is not published")
+    artifact = sorted(artifacts, key=lambda item: item["version"])[-1]
+    destination = artifact_path(root, entry, requested_format)
+    existing = available_artifact_path(root, entry, requested_format)
+    if existing is not None or destination.exists():
+        raise CatalogError(f"artifact already exists; refusing to overwrite: {existing or destination}")
+    download_url = str(artifact["download_url"])
+    url = download_url if download_url.startswith(("http://", "https://")) else server_url(args) + download_url
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary_name = tempfile.mkstemp(prefix=".download.", dir=destination.parent)
+    temporary = Path(temporary_name)
+    digest, count = hashlib.sha256(), 0
+    try:
+        request_value = Request(url, headers={"Accept": "application/octet-stream"})
+        with os.fdopen(fd, "wb") as stream, urlopen(request_value, timeout=60) as response:
+            while True:
+                chunk = response.read(1024 * 1024)
+                if not chunk:
+                    break
+                count += len(chunk)
+                digest.update(chunk)
+                stream.write(chunk)
+            stream.flush()
+            os.fsync(stream.fileno())
+        actual = digest.hexdigest()
+        if count != artifact["size"] or actual != artifact["sha256"]:
+            raise CatalogError("Dataset Server artifact size/SHA-256 verification failed")
+        if requested_format == "rosbag":
+            os.replace(temporary, destination)
+        else:
+            temporary_dir = Path(tempfile.mkdtemp(prefix=".rosbag2.", dir=destination.parent))
+            unpacked = temporary_dir / "data"
+            unpacked.mkdir()
+            with zipfile.ZipFile(temporary) as value:
+                for member in value.infolist():
+                    target = (unpacked / member.filename).resolve()
+                    try:
+                        target.relative_to(unpacked.resolve())
+                    except ValueError as exc:
+                        raise CatalogError("unsafe path in rosbag2 archive") from exc
+                value.extractall(unpacked)
+            os.replace(unpacked, destination)
+            shutil.rmtree(temporary_dir, ignore_errors=True)
+    except (HTTPError, URLError) as exc:
+        raise CatalogError(f"Dataset Server download failed: {exc}") from exc
+    finally:
+        temporary.unlink(missing_ok=True)
+    index = load_index(root)
+    result = {
+        "dataset": entry["dataset"], "standard_id": entry["standard_id"],
+        "format": requested_format, "version": artifact["version"],
+        "path": destination.relative_to(root).as_posix(), "source_kind": "dataset-server",
+        "source_url": redacted_url(url), "sha256": actual, "size_bytes": count,
+        "fetched_at": datetime.now(timezone.utc).isoformat(),
+    }
+    index["artifacts"][f"{entry['standard_id']}:{requested_format}"] = result
+    atomic_write_json(index_path(root), index)
+    return result
+
+
+def upload_file(url: str, source: Path, token: str) -> dict[str, object]:
+    parsed = urlparse(url)
+    connection_type = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
+    connection = connection_type(parsed.hostname, parsed.port, timeout=60)
+    path = parsed.path + (f"?{parsed.query}" if parsed.query else "")
+    connection.putrequest("PUT", path)
+    connection.putheader("Authorization", f"Bearer {token}")
+    connection.putheader("Content-Type", "application/octet-stream")
+    connection.putheader("Content-Length", str(source.stat().st_size))
+    connection.endheaders()
+    with source.open("rb") as stream:
+        while True:
+            chunk = stream.read(1024 * 1024)
+            if not chunk:
+                break
+            connection.send(chunk)
+    response = connection.getresponse()
+    body = response.read()
+    connection.close()
+    value = json.loads(body)
+    if response.status >= 400:
+        detail = value.get("error", {})
+        raise CatalogError(
+            f"Dataset Server request failed ({response.status}): "
+            f"{detail.get('message', response.reason)}"
+        )
+    return value
+
+
+def publish_to_server(args: argparse.Namespace) -> dict[str, object]:
+    token = os.environ.get(TOKEN_ENV, "")
+    if not token:
+        raise CatalogError(f"publisher credential is required in {TOKEN_ENV}")
+    source = Path(args.path).expanduser().resolve()
+    if not source.exists():
+        raise CatalogError(f"publish path does not exist: {source}")
+    metadata_value = json.loads(Path(args.metadata).read_text(encoding="utf-8"))
+    cleanup = None
+    if source.is_dir():
+        fd, archive_name = tempfile.mkstemp(suffix=".zip")
+        os.close(fd)
+        cleanup = Path(archive_name)
+        with zipfile.ZipFile(cleanup, "w", zipfile.ZIP_DEFLATED) as archive:
+            for path in sorted(source.rglob("*")):
+                if path.is_file():
+                    archive.write(path, path.relative_to(source).as_posix())
+        source = cleanup
+    try:
+        size = source.stat().st_size
+        digest = hashlib.sha256()
+        with source.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        sha = digest.hexdigest()
+        body = json.dumps({
+            "dataset_id": args.standard_id, "format": args.format, "version": args.version,
+            "size": size, "sha256": sha, "metadata": metadata_value,
+        }).encode()
+        created, _ = server_request(server_url(args) + "/v1/uploads", "POST", body, token)
+        upload_id = created["upload_id"]
+        verified = upload_file(
+            server_url(args) + f"/v1/uploads/{upload_id}/content", source, token
+        )
+        published, _ = server_request(
+            server_url(args) + f"/v1/uploads/{upload_id}/publish", "POST", b"{}", token
+        )
+        return {**published, "verified_sha256": verified["sha256"]}
+    finally:
+        if cleanup:
+            cleanup.unlink(missing_ok=True)
+
+
 def command_init(args: argparse.Namespace, entries: dict[str, dict[str, object]]) -> int:
     del entries
     root = raw_root(args)
@@ -973,8 +1178,18 @@ def command_init(args: argparse.Namespace, entries: dict[str, dict[str, object]]
 
 
 def command_fetch(args: argparse.Namespace, entries: dict[str, dict[str, object]]) -> int:
-    result = fetch(get_entry(entries, args.standard_id), args.format, raw_root(args))
+    entry = get_entry(entries, args.standard_id)
+    result = (
+        fetch_from_server(args, entry, args.format, raw_root(args))
+        if entry.get("server_dataset") else fetch(entry, args.format, raw_root(args))
+    )
     print(json.dumps(result, sort_keys=True))
+    return 0
+
+
+def command_publish(args: argparse.Namespace, entries: dict[str, dict[str, object]]) -> int:
+    del entries
+    print(json.dumps(publish_to_server(args), sort_keys=True))
     return 0
 
 
@@ -1024,7 +1239,8 @@ def add_entry_format_arguments(command: argparse.ArgumentParser) -> None:
 
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
-    result.add_argument("--raw-root", help=f"raw catalog root (default: ../iVINS-mav-dataset-raw; env: {RAW_ENV})")
+    result.add_argument("--raw-root", help=f"expert/test artifact root (default: repository; env: {RAW_ENV})")
+    result.add_argument("--server-url", help=f"Dataset Server base URL (env: {SERVER_ENV})")
     result.add_argument("--registry-root", help=argparse.SUPPRESS)
     commands = result.add_subparsers(dest="command", required=True)
     commands.add_parser("init", help="initialize the raw catalog without overwriting files")
@@ -1036,6 +1252,11 @@ def parser() -> argparse.ArgumentParser:
     )
     add_entry_format_arguments(local_import)
     local_import.add_argument("--path", required=True)
+    publish = commands.add_parser("publish", help="upload and atomically publish through Dataset Server v1")
+    add_entry_format_arguments(publish)
+    publish.add_argument("--path", required=True)
+    publish.add_argument("--metadata", required=True)
+    publish.add_argument("--version", default="1")
     sources = commands.add_parser("sources", help="show registered sources and automatic-selection state")
     add_entry_format_arguments(sources)
     resolve_remote = commands.add_parser(
@@ -1053,6 +1274,7 @@ def main() -> int:
         return {
             "init": command_init,
             "fetch": command_fetch,
+            "publish": command_publish,
             "import-local": command_import_local,
             "resolve": command_resolve,
             "sources": command_sources,

@@ -1,5 +1,37 @@
 # iVINS MAV Dataset Registry
 
+> Dataset Server v1 is the source of truth for published metadata and binaries.
+> See the generated [public catalog](CATALOG.md).
+
+## Clone, import, fetch, and publish
+
+```bash
+python scripts/catalog_admin.py import-catalog
+python scripts/catalog_admin.py import-catalog --check
+python scripts/raw_catalog.py fetch iv.dev.4.ff.1 --format rosbag
+python scripts/raw_catalog.py fetch iv.dev.4.ff.1 --format rosbag2
+```
+
+Set `IVINS_DATASET_SERVER_URL` to the server base URL. Without it, the importer
+uses the versioned sibling contract fixture for reproducible offline work.
+Generated `catalog.json`, `CATALOG.md`, and `generated/` are replaced by the
+importer. `--check` is read-only and exits nonzero when they are stale.
+
+Fetched payloads live below
+`datasets/<family>/artifacts/<stable-id>/<format>/` and are narrowly ignored by
+Git. This replaces the former sibling `../iVINS-mav-dataset-raw` default;
+`--raw-root` remains an expert/test migration override.
+
+Publication requires `IVINS_DATASET_SERVER_TOKEN`:
+
+```bash
+python scripts/raw_catalog.py publish ID --format rosbag --version 1 \
+  --path PATH --metadata METADATA.json
+```
+
+The client calculates size/SHA-256 and uses the authenticated v1 lifecycle
+without persisting the token. Run `import-catalog` after publication.
+
 **English** | [Українська](README.uk.md)
 
 This repository is a registry for evaluating multiple visual-inertial navigation
@@ -175,15 +207,12 @@ large binary artifact, define and review a Git LFS tracking rule in
 Run `python scripts/validate_registry.py` to check manifest YAML and expected
 registry structure. The validator requires PyYAML (`python -m pip install pyyaml`).
 
-Use [`scripts/raw_catalog.py`](scripts/raw_catalog.py) to initialize, fetch,
-resolve, and inspect external ROS data in the sibling
-`../iVINS-mav-dataset-raw` directory. See the
+Use [`scripts/raw_catalog.py`](scripts/raw_catalog.py) to fetch, publish,
+resolve, and inspect server artifacts in the ignored repository hierarchy. See the
 [local raw-data catalog guide](docs/raw-data-catalog.md) for commands and test
 runner integration. When verified mirrors exist, the tool automatically probes
 a bounded set and downloads from the fastest viable source; manual source
-selection is intentionally unsupported. The sibling raw root is exclusively
-for externally fetched artifacts backed by verified direct registry URLs;
-locally produced or hand-added files must be kept elsewhere.
+selection is intentionally unsupported for legacy manifest sources.
 Supported OneDrive folder records use an explicit file selector and Microsoft
 Graph resolution at runtime; folder links themselves are never treated as bag
 downloads. Google Drive folder records follow the same explicit-selector rule

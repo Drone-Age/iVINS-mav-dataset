@@ -1,2 +1,6 @@
 __pycache__/
 *.py[cod]
+datasets/**/artifacts/
+.ivins-artifacts.json
+.catalog-stage.*/
+.catalog-backup.*/
