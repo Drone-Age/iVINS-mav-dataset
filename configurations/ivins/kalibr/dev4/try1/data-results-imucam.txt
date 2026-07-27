@@ -1,0 +1,77 @@
+Calibration results
+===================
+Normalized Residuals
+----------------------------
+Reprojection error (cam0):     mean 0.6217213179744924, median 0.502248611985767, std: 0.464329857067436
+Gyroscope error (imu0):        mean 0.10509098343890143, median 0.07065140465585376, std: 0.10212129384195819
+Accelerometer error (imu0):    mean 0.12881081394635024, median 0.07695879436631375, std: 0.13451349077671246
+
+Residuals
+----------------------------
+Reprojection error (cam0) [px]:     mean 0.6217213179744924, median 0.502248611985767, std: 0.464329857067436
+Gyroscope error (imu0) [rad/s]:     mean 0.015763647515835214, median 0.010597710698378063, std: 0.015318194076293727
+Accelerometer error (imu0) [m/s^2]: mean 0.09016756976244518, median 0.053871156056419636, std: 0.09415944354369873
+
+Transformation (cam0):
+-----------------------
+T_ci:  (imu0 to cam0): 
+[[ 0.99911206  0.00576544  0.04173553  0.01464398]
+ [-0.00526973  0.99991438 -0.01197761  0.00660999]
+ [-0.04180101  0.01174704  0.9990569  -0.13825447]
+ [ 0.          0.          0.          1.        ]]
+
+T_ic:  (cam0 to imu0): 
+[[ 0.99911206 -0.00526973 -0.04180101 -0.02037532]
+ [ 0.00576544  0.99991438  0.01174704 -0.00506978]
+ [ 0.04173553 -0.01197761  0.9990569   0.13759208]
+ [ 0.          0.          0.          1.        ]]
+
+timeshift cam0 to imu0: [s] (t_imu = t_cam + shift)
+0.003894659547731452
+
+
+Gravity vector in target coords: [m/s^2]
+[ 0.6006675  -9.78226998  0.33884428]
+
+
+Calibration configuration
+=========================
+
+cam0
+-----
+  Camera model: pinhole
+  Focal length: [778.6293423219967, 777.7513516960524]
+  Principal point: [313.1217824578292, 228.689803693022]
+  Distortion model: radtan
+  Distortion coefficients: [-0.483145774488054, 0.24127936059142024, 0.0008069356910599863, 1.2957478417659807e-05]
+  Type: aprilgrid
+  Tags: 
+    Rows: 6
+    Cols: 6
+    Size: 0.062 [m]
+    Spacing 0.01799999996 [m]
+
+
+
+IMU configuration
+=================
+
+IMU0:
+ ----------------------------
+  Model: calibrated
+  Update rate: 100.0
+  Accelerometer:
+    Noise density: 0.07 
+    Noise density (discrete): 0.7000000000000001 
+    Random walk: 0.0001
+  Gyroscope:
+    Noise density: 0.015
+    Noise density (discrete): 0.15 
+    Random walk: 0.00015
+  T_ib (imu0 to imu0)
+    [[1. 0. 0. 0.]
+     [0. 1. 0. 0.]
+     [0. 0. 1. 0.]
+     [0. 0. 0. 1.]]
+  time offset with respect to IMU0: 0.0 [s]
+

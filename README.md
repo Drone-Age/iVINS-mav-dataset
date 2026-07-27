@@ -25,9 +25,19 @@ locations, ground truth, and implementation-specific YAML configurations.
   placeholder with measured calibration and reviewed estimator settings before use.
 - Generated Kalibr artifacts for the iVINS `dev4` profile belong in
   [`configurations/ivins/kalibr/dev4`](configurations/ivins/kalibr/dev4); only
-  commit outputs from an actual, traceable Kalibr run.
+  commit outputs from an actual, traceable Kalibr run. The Kalibr path keeps the
+  explicitly reserved name `dev4`; implementation configurations use `dev_4` to
+  follow the established `dev_0`, `dev_2`, and `dev_3` convention.
 - `locks/` records reproducible dataset/configuration revisions; `test-suites/`
   groups repeatable evaluation scenarios.
+
+## Generated artifacts and large files
+
+Keep dataset recordings, ROS bags, and other raw sensor captures outside this
+repository and retrieve them through manifest links. Small, reviewable generated
+calibration reports may be committed with their run metadata. Before adding any
+large binary artifact, define and review a Git LFS tracking rule in
+`.gitattributes`; do not commit large binaries first and migrate them later.
 
 Run `python scripts/validate_registry.py` to check manifest YAML and expected
 registry structure. The validator requires PyYAML (`python -m pip install pyyaml`).

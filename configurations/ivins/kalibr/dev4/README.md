@@ -15,3 +15,7 @@ Only add real outputs from an actual Kalibr run against the corresponding `dev4`
 hardware and calibration recordings. Do not fabricate, estimate, or copy
 calibration values from a different device or profile. Preserve enough run
 metadata to make every artifact traceable and reviewable.
+
+Kalibr artifacts retain the explicitly reserved path name `dev4`. VINS
+implementation configurations use `dev_4` to match the established `dev_0`,
+`dev_2`, and `dev_3` profile naming convention.
