@@ -23,6 +23,9 @@ locations, ground truth, and implementation-specific YAML configurations.
   are contributed.
 - The OpenVINS `dev_0` YAML files are templates only. Replace every required
   placeholder with measured calibration and reviewed estimator settings before use.
+- Generated Kalibr artifacts for the iVINS `dev4` profile belong in
+  [`configurations/ivins/kalibr/dev4`](configurations/ivins/kalibr/dev4); only
+  commit outputs from an actual, traceable Kalibr run.
 - `locks/` records reproducible dataset/configuration revisions; `test-suites/`
   groups repeatable evaluation scenarios.
 
@@ -35,4 +38,3 @@ registry structure. The validator requires PyYAML (`python -m pip install pyyaml
 2. Add one configuration directory per supported VINS implementation.
 3. Replace placeholders only with traceable, reviewed settings.
 4. Add or update a test suite and validate the registry.
-
