@@ -1,0 +1,9 @@
+schema_version: 1
+dataset: tum-vi
+profile: null
+status: placeholder
+description: "Registry placeholder for TUM-VI sequences."
+homepage: "https://cvg.cit.tum.de/data/datasets/visual-inertial-dataset"
+recordings: []
+maintainer_notes: "Add reviewed per-sequence download, ground-truth, checksum, and license metadata."
+

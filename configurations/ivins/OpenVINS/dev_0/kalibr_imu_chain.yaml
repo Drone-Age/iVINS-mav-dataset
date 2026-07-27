@@ -1,0 +1,12 @@
+# TEMPLATE ONLY — contains no measured IMU calibration values.
+# Populate from the reviewed Kalibr result for the exact dev_0 sensor unit.
+template: true
+profile: dev_0
+imu_calibration:
+  source: null
+  accelerometer_noise_density: null
+  accelerometer_random_walk: null
+  gyroscope_noise_density: null
+  gyroscope_random_walk: null
+  update_rate_hz: null
+

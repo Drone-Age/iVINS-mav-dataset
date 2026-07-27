@@ -1,0 +1,5 @@
+schema_version: 1
+name: smoke
+description: "Starter suite; add cases only after recordings and configurations are reviewed."
+cases: []
+

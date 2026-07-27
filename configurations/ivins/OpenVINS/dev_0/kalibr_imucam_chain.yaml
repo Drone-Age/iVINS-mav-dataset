@@ -1,0 +1,9 @@
+# TEMPLATE ONLY — contains no camera intrinsics, distortion, or extrinsics.
+# Populate from the reviewed Kalibr result for the exact dev_0 sensor unit.
+template: true
+profile: dev_0
+camera_imu_calibration:
+  source: null
+  cameras: []
+  imu_to_camera_transforms: []
+

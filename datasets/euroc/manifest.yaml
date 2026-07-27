@@ -1,0 +1,9 @@
+schema_version: 1
+dataset: euroc
+profile: null
+status: placeholder
+description: "Registry placeholder for EuRoC MAV sequences."
+homepage: "https://projects.asl.ethz.ch/datasets/doku.php?id=kmavvisualinertialdatasets"
+recordings: []
+maintainer_notes: "Add reviewed per-sequence download, ground-truth, checksum, and license metadata."
+
