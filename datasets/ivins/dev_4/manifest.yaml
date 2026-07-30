@@ -1,0 +1,27 @@
+schema_version: 1
+dataset: ivins
+profile: dev_4
+status: available
+description: "Catalog of iVINS dev_4 flight recordings and external shares."
+source:
+  title: "iVINS dev_4 external share"
+  url: "https://1drv.ms/f/c/43b02ab6ed7aabf6/IgAHT_LaJ1KfTpZoYvrMkuBsAfxSRrcHq4tm9T2FqyENLL4"
+recordings:
+  - id: dev_4_flight_field_01
+    standard_id: iv.dev.4.ff.1
+    profile: dev_4
+    scenario: flight_field
+    sequence: 1
+    duration: unknown
+    sensor_configuration: unknown
+    calibration: not-provided
+    ground_truth_url: null
+    ros_bag:
+      status: local-import
+      url: "https://1drv.ms/u/c/43b02ab6ed7aabf6/IQDBuTo3UtHXSof4k6cDPAWiAaR3vkQkJit8j5QlpO7ZRP0?e=7Xa9pH"
+      resolver:
+        kind: onedrive-file
+        share_url: "https://1drv.ms/u/c/43b02ab6ed7aabf6/IQDBuTo3UtHXSof4k6cDPAWiAaR3vkQkJit8j5QlpO7ZRP0?e=7Xa9pH"
+    ros_bag2: {status: not-published, url: null}
+    notes: "ROS1 bag is available for authenticated local import. OneDrive shares remain provenance only and are not verified external binary downloads."
+maintainer_notes: "Local import copies and preserves the source. Direct external file metadata, sensors, calibration, ground truth, and duration are not provided."

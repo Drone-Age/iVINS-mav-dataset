@@ -1,0 +1,84 @@
+"""Cross-repository Dataset Server v1 end-to-end demonstration."""
+
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+
+from werkzeug.serving import make_server
+
+REPO = Path(__file__).resolve().parents[1]
+SERVER_REPO = REPO.parent / "iVINS-mav-dataset-server"
+SERVER_SPEC = importlib.util.spec_from_file_location("dataset_server_v1", SERVER_REPO / "server.py")
+SERVER = importlib.util.module_from_spec(SERVER_SPEC)
+SERVER_SPEC.loader.exec_module(SERVER)
+
+
+class V1IntegrationTest(unittest.TestCase):
+    def test_publish_snapshot_import_fetch_byte_identical(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            os.environ["IVINS_API_KEY"] = "integration-key"
+            os.environ["IVINS_DATA_ROOT"] = str(root / "server")
+            os.environ["IVINS_DATABASE"] = str(root / "server" / "catalog.sqlite3")
+            httpd = make_server("127.0.0.1", 0, SERVER.app, threaded=True)
+            thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+            thread.start()
+            base = f"http://127.0.0.1:{httpd.server_port}"
+            artifact = REPO / "tests" / "fixtures" / "artifact.bin"
+            metadata = REPO / "tests" / "fixtures" / "public-metadata.json"
+            env = {**os.environ, "IVINS_DATASET_SERVER_URL": base}
+            command = [
+                sys.executable, str(REPO / "scripts" / "raw_catalog.py"),
+                "--registry-root", str(REPO), "--raw-root", str(root / "client"),
+                "publish", "iv.dev.4.ff.1", "--format", "rosbag", "--version", "1",
+                "--path", str(artifact), "--metadata", str(metadata),
+            ]
+            try:
+                denied = subprocess.run(command, capture_output=True, text=True, env=env)
+                self.assertEqual(2, denied.returncode)
+                self.assertNotIn("integration-key", denied.stdout + denied.stderr)
+                env["IVINS_DATASET_SERVER_TOKEN"] = "integration-key"
+                published = subprocess.run(command, check=True, capture_output=True, text=True, env=env)
+                self.assertEqual("published", json.loads(published.stdout)["state"])
+
+                snapshot = SERVER.app.test_client().get("/v1/catalog").json
+                admin_spec = importlib.util.spec_from_file_location(
+                    "catalog_admin", REPO / "scripts" / "catalog_admin.py"
+                )
+                admin = importlib.util.module_from_spec(admin_spec)
+                admin_spec.loader.exec_module(admin)
+                rendered_once = admin.render(snapshot)
+                rendered_twice = admin.render(snapshot)
+                self.assertEqual(rendered_once, rendered_twice)
+                admin.validate(snapshot)
+                registry = root / "registry"
+                registry.mkdir()
+                (registry / "catalog.json").write_text(
+                    json.dumps(snapshot), encoding="utf-8"
+                )
+
+                fetched = subprocess.run([
+                    sys.executable, str(REPO / "scripts" / "raw_catalog.py"),
+                    "--registry-root", str(registry), "--raw-root", str(root / "client"),
+                    "--server-url", base, "fetch", "iv.dev.4.ff.1", "--format", "rosbag",
+                ], check=True, capture_output=True, text=True, env=env)
+                destination = root / "client" / json.loads(fetched.stdout)["path"]
+                self.assertEqual(artifact.read_bytes(), destination.read_bytes())
+                self.assertEqual(
+                    hashlib.sha256(artifact.read_bytes()).hexdigest(),
+                    json.loads(fetched.stdout)["sha256"],
+                )
+            finally:
+                httpd.shutdown()
+                thread.join(timeout=5)
+
+
+if __name__ == "__main__":
+    unittest.main()

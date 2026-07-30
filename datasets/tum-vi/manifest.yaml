@@ -1,9 +1,39 @@
 schema_version: 1
 dataset: tum-vi
 profile: null
-status: placeholder
-description: "Registry placeholder for TUM-VI sequences."
+status: available
+description: "TUM Visual-Inertial room sequences cataloged by OpenVINS."
 homepage: "https://cvg.cit.tum.de/data/datasets/visual-inertial-dataset"
-recordings: []
-maintainer_notes: "Add reviewed per-sequence download, ground-truth, checksum, and license metadata."
-
+source:
+  title: "OpenVINS Supported Datasets"
+  url: "https://docs.openvins.com/gs-datasets.html"
+download_formats:
+  ros_bag2: {status: not-published, url: null}
+recordings:
+  - id: room1
+    standard_id: t.r.1
+    length_m: 147
+    ros_bag: {status: verified, url: "http://vision.in.tum.de/tumvi/calibrated/512_16/dataset-room1_512_16.bag"}
+  - id: room2
+    standard_id: t.r.2
+    length_m: 142
+    ros_bag: {status: verified, url: "http://vision.in.tum.de/tumvi/calibrated/512_16/dataset-room2_512_16.bag"}
+  - id: room3
+    standard_id: t.r.3
+    length_m: 136
+    ros_bag: {status: verified, url: "http://vision.in.tum.de/tumvi/calibrated/512_16/dataset-room3_512_16.bag"}
+  - id: room4
+    standard_id: t.r.4
+    length_m: 69
+    ros_bag: {status: verified, url: "http://vision.in.tum.de/tumvi/calibrated/512_16/dataset-room4_512_16.bag"}
+  - id: room5
+    standard_id: t.r.5
+    length_m: 132
+    ros_bag: {status: verified, url: "http://vision.in.tum.de/tumvi/calibrated/512_16/dataset-room5_512_16.bag"}
+  - id: room6
+    standard_id: t.r.6
+    length_m: 67
+    ros_bag: {status: verified, url: "http://vision.in.tum.de/tumvi/calibrated/512_16/dataset-room6_512_16.bag"}
+ground_truth_url: "https://github.com/rpng/open_vins/tree/master/ov_data/tum_vi"
+openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/tum_vi"
+maintainer_notes: "ROS Bag2 is not published in the official OpenVINS catalog."

@@ -1,0 +1,75 @@
+schema_version: 1
+dataset: kaist-vio
+profile: null
+status: available
+description: "KAIST indoor MAV visual-inertial sequences cataloged by OpenVINS."
+homepage: "https://github.com/url-kaist/kaistviodataset"
+source:
+  title: "OpenVINS Supported Datasets"
+  url: "https://docs.openvins.com/gs-datasets.html"
+download_formats:
+  ros_bag2: {status: not-published, url: null}
+ground_truth_url: "https://github.com/rpng/open_vins/tree/master/ov_data/kaist_vio"
+openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/kaist_vio"
+openvins_launch_url: "https://github.com/rpng/open_vins/blob/master/ov_msckf/launch/subscribe.launch"
+recordings:
+  - id: circle
+    standard_id: kv.c
+    catalog_measurement: 29.99
+    catalog_measurement_unit: unspecified
+    ros_bag:
+      status: verified
+      url: "https://urserver.kaist.ac.kr/publicdata/KAIST_VIO_Dataset/circle/circle.bag"
+      mirrors:
+        - "https://huggingface.co/datasets/zinuok/KAIST-VIO-Dataset/resolve/main/data/circle/circle.bag"
+  - id: circle_fast
+    standard_id: kv.c.f
+    catalog_measurement: 64.15
+    catalog_measurement_unit: unspecified
+    ros_bag: {status: verified, url: "https://urserver.kaist.ac.kr/publicdata/KAIST_VIO_Dataset/circle/circle_fast.bag"}
+  - id: circle_head
+    standard_id: kv.c.h
+    catalog_measurement: 35.05
+    catalog_measurement_unit: unspecified
+    ros_bag: {status: verified, url: "https://urserver.kaist.ac.kr/publicdata/KAIST_VIO_Dataset/circle/circle_head.bag"}
+  - id: infinite
+    standard_id: kv.i
+    catalog_measurement: 29.35
+    catalog_measurement_unit: unspecified
+    ros_bag: {status: verified, url: "https://urserver.kaist.ac.kr/publicdata/KAIST_VIO_Dataset/infinite/infinite.bag"}
+  - id: infinite_fast
+    standard_id: kv.i.f
+    catalog_measurement: 54.24
+    catalog_measurement_unit: unspecified
+    ros_bag: {status: verified, url: "https://urserver.kaist.ac.kr/publicdata/KAIST_VIO_Dataset/infinite/infinite_fast.bag"}
+  - id: infinite_head
+    standard_id: kv.i.h
+    catalog_measurement: 37.45
+    catalog_measurement_unit: unspecified
+    ros_bag: {status: verified, url: "https://urserver.kaist.ac.kr/publicdata/KAIST_VIO_Dataset/infinite/infinite_head.bag"}
+  - id: rotation
+    standard_id: kv.r
+    catalog_measurement: 7.82
+    catalog_measurement_unit: unspecified
+    ros_bag: {status: verified, url: "https://urserver.kaist.ac.kr/publicdata/KAIST_VIO_Dataset/rotation/rotation.bag"}
+  - id: rotation_fast
+    standard_id: kv.r.f
+    catalog_measurement: 14.55
+    catalog_measurement_unit: unspecified
+    ros_bag: {status: verified, url: "https://urserver.kaist.ac.kr/publicdata/KAIST_VIO_Dataset/rotation/rotation_fast.bag"}
+  - id: square
+    standard_id: kv.s
+    catalog_measurement: 41.94
+    catalog_measurement_unit: unspecified
+    ros_bag: {status: verified, url: "https://urserver.kaist.ac.kr/publicdata/KAIST_VIO_Dataset/square/square.bag"}
+  - id: square_fast
+    standard_id: kv.s.f
+    catalog_measurement: 44.07
+    catalog_measurement_unit: unspecified
+    ros_bag: {status: verified, url: "https://urserver.kaist.ac.kr/publicdata/KAIST_VIO_Dataset/square/square_fast.bag"}
+  - id: square_head
+    standard_id: kv.s.h
+    catalog_measurement: 50.00
+    catalog_measurement_unit: unspecified
+    ros_bag: {status: verified, url: "https://urserver.kaist.ac.kr/publicdata/KAIST_VIO_Dataset/square/square_head.bag"}
+maintainer_notes: "The official OpenVINS table labels these measurements as km, but that unit is inconsistent with the small indoor environment; values are preserved with unit unspecified. The official KAIST project publishes no rotation_head sequence."

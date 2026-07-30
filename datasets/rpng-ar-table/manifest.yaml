@@ -1,0 +1,70 @@
+schema_version: 1
+dataset: rpng-ar-table
+profile: null
+status: available
+description: "RPNG indoor AR table visual-inertial sequences."
+homepage: "https://github.com/rpng/ar_table_dataset"
+source:
+  title: "OpenVINS Supported Datasets"
+  url: "https://docs.openvins.com/gs-datasets.html"
+download_formats:
+  ros_bag: {status: catalog-only, url: "https://docs.openvins.com/gs-datasets.html"}
+  ros_bag2: {status: not-published, url: null}
+recordings:
+  - id: table1
+    standard_id: ra.t.1
+    length_m: 56
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://github.com/rpng/open_vins/tree/master/ov_data/rpng_plane"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/rpng_plane"
+    size_gb: 4.77
+  - id: table2
+    standard_id: ra.t.2
+    length_m: 44
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://github.com/rpng/open_vins/tree/master/ov_data/rpng_plane"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/rpng_plane"
+    size_gb: 5.54
+  - id: table3
+    standard_id: ra.t.3
+    length_m: 88
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://github.com/rpng/open_vins/tree/master/ov_data/rpng_plane"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/rpng_plane"
+    size_gb: 13.19
+  - id: table4
+    standard_id: ra.t.4
+    length_m: 91
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://github.com/rpng/open_vins/tree/master/ov_data/rpng_plane"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/rpng_plane"
+    size_gb: 11.49
+  - id: table5
+    standard_id: ra.t.5
+    length_m: 75
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://github.com/rpng/open_vins/tree/master/ov_data/rpng_plane"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/rpng_plane"
+    size_gb: 11.66
+  - id: table6
+    standard_id: ra.t.6
+    length_m: 50
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://github.com/rpng/open_vins/tree/master/ov_data/rpng_plane"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/rpng_plane"
+    size_gb: 5.26
+  - id: table7
+    standard_id: ra.t.7
+    length_m: 63
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://github.com/rpng/open_vins/tree/master/ov_data/rpng_plane"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/rpng_plane"
+    size_gb: 9.02
+  - id: table8
+    standard_id: ra.t.8
+    length_m: 125
+    download_url: "https://docs.openvins.com/gs-datasets.html"
+    ground_truth_url: "https://github.com/rpng/open_vins/tree/master/ov_data/rpng_plane"
+    openvins_config_url: "https://github.com/rpng/open_vins/tree/master/config/rpng_plane"
+    size_gb: 16.01
+maintainer_notes: "Download links intentionally resolve through the official OpenVINS catalog; no recordings are stored here."
