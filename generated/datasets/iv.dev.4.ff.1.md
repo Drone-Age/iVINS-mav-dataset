@@ -3,6 +3,8 @@
 
 Flight-field recording captured with the iVINS dev_04 hardware profile.
 
+[Українська версія](iv.dev.4.ff.1.uk.md)
+
 - Stable ID: `iv.dev.4.ff.1`
 - Family: `ivins`
 - Profile: `dev_04`

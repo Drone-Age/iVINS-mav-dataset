@@ -25,7 +25,7 @@ importer. `--check` is read-only and exits nonzero when they are stale.
 
 Fetched payloads live below
 `datasets/<family>/artifacts/<stable-id>/<format>/` and are narrowly ignored by
-Git. This replaces the former sibling `../iVINS-mav-dataset-raw` default;
+Git. This replaces the former raw-data sibling-checkout default;
 `--raw-root` remains an expert/test migration override.
 
 Publication requires `DSM_SERVER_TOKEN`:
@@ -160,7 +160,7 @@ proof of validated runtime compatibility.
 |---|---|---:|---|---|---|---|
 | Not assigned | `dev_01` | Not yet registered | Not yet registered | Not yet registered | Declared in [`manifest.yaml`](datasets/ivins/dev_01/manifest.yaml) when available | [OpenVINS](configurations/ivins/OpenVINS/dev_01), [VINS-Mono](configurations/ivins/VINS-Mono/dev_01), [VINS-Fusion](configurations/ivins/VINS-Fusion/dev_01), [VINS-NEO](configurations/ivins/VINS-NEO/dev_01) |
 | Not assigned | `dev_02`, `dev_03`, `prod`, `future-products` | Not yet registered | Not yet registered | Not yet registered | Declared per [profile manifest](datasets/ivins) | [OpenVINS](configurations/ivins/OpenVINS), [VINS-Mono](configurations/ivins/VINS-Mono), [VINS-Fusion](configurations/ivins/VINS-Fusion), [VINS-NEO](configurations/ivins/VINS-NEO) |
-| `iv.dev.4.ff.1` | `dev_4_flight_field_01` | Unknown | Registry: local import, not a public download. An authenticated LAN server has the artifact under this standard ID. The [OneDrive share](https://1drv.ms/u/c/43b02ab6ed7aabf6/IQDBuTo3UtHXSof4k6cDPAWiAaR3vkQkJit8j5QlpO7ZRP0?e=7Xa9pH) is provenance only; see the [raw catalog guide](docs/raw-data-catalog.md) | Registry: not published. The authenticated LAN server has a locally derived artifact | Not provided | [dev_04 profile catalog](configurations/ivins/profiles/dev_04/README.md) (canonical profile; legacy aliases are declared in `config/profile-aliases.yaml`) |
+| `iv.dev.4.ff.1` | `dev_4_flight_field_01` | Unknown | Catalog: local import, not a public download. An authenticated LAN server has the artifact under this standard ID. The [OneDrive share](https://1drv.ms/u/c/43b02ab6ed7aabf6/IQDBuTo3UtHXSof4k6cDPAWiAaR3vkQkJit8j5QlpO7ZRP0?e=7Xa9pH) is provenance only; see the [raw catalog guide](docs/raw-data-catalog.md) | Catalog: not published. The authenticated LAN server has a locally derived artifact | Not provided | [dev_04 profile catalog](configurations/ivins/profiles/dev_04/README.md) (canonical profile; legacy aliases are declared in `config/profile-aliases.yaml`) |
 
 ### iCU
 
@@ -211,8 +211,10 @@ calibration reports may be committed with their run metadata. Before adding any
 large binary artifact, define and review a Git LFS tracking rule in
 `.gitattributes`; do not commit large binaries first and migrate them later.
 
-Run `python scripts/validate_registry.py` to check manifest YAML and expected
-catalog structure. The validator requires PyYAML (`python -m pip install pyyaml`).
+Run `python scripts/validate_catalog.py` or `dsm-client validate` to check
+manifest YAML and expected catalog structure. The validator requires PyYAML
+(`python -m pip install pyyaml`). The former `validate_registry.py` entrypoint
+is a deprecated compatibility wrapper through Client 1.x.
 
 Use [`scripts/raw_catalog.py`](scripts/raw_catalog.py) to fetch, publish,
 resolve, and inspect server artifacts in the ignored repository hierarchy. See the

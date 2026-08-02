@@ -1,4 +1,6 @@
-# Registry locks
+# Catalog locks
+
+[Українська версія](README.uk.md)
 
 Store reviewed lock files here to pin recording checksums, manifest revisions,
 configuration revisions, and implementation versions used by reproducible runs.

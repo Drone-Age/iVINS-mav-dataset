@@ -14,14 +14,18 @@ import unittest
 from werkzeug.serving import make_server
 
 REPO = Path(__file__).resolve().parents[1]
-SERVER_REPO = Path(os.environ.get("DSM_SERVER_REPO", REPO.parent / "server"))
-sys.path.insert(0, str(SERVER_REPO))
-SERVER_SPEC = importlib.util.spec_from_file_location("dataset_server_v1", SERVER_REPO / "server.py")
-SERVER = importlib.util.module_from_spec(SERVER_SPEC)
-SERVER_SPEC.loader.exec_module(SERVER)
+SERVER_REPO_VALUE = os.environ.get("DSM_SERVER_REPO")
+SERVER_REPO = Path(SERVER_REPO_VALUE).resolve() if SERVER_REPO_VALUE else None
+SERVER = None
+if SERVER_REPO is not None:
+    sys.path.insert(0, str(SERVER_REPO))
+    SERVER_SPEC = importlib.util.spec_from_file_location("dataset_server_v1", SERVER_REPO / "server.py")
+    SERVER = importlib.util.module_from_spec(SERVER_SPEC)
+    SERVER_SPEC.loader.exec_module(SERVER)
 
 
 class V1IntegrationTest(unittest.TestCase):
+    @unittest.skipUnless(SERVER is not None, "set DSM_SERVER_REPO for cross-repository integration")
     def test_publish_snapshot_import_fetch_byte_identical(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -37,7 +41,7 @@ class V1IntegrationTest(unittest.TestCase):
             env = {**os.environ, "DSM_SERVER_URL": base}
             command = [
                 sys.executable, str(REPO / "scripts" / "raw_catalog.py"),
-                "--registry-root", str(REPO), "--raw-root", str(root / "client"),
+                "--catalog-root", str(REPO), "--raw-root", str(root / "client"),
                 "publish", "iv.dev.4.ff.1", "--format", "rosbag", "--version", "1",
                 "--path", str(artifact), "--metadata", str(metadata),
             ]
@@ -62,15 +66,15 @@ class V1IntegrationTest(unittest.TestCase):
                 rendered_twice = admin.render(snapshot)
                 self.assertEqual(rendered_once, rendered_twice)
                 admin.validate(snapshot)
-                registry = root / "registry"
-                registry.mkdir()
-                (registry / "catalog.json").write_text(
+                catalog = root / "catalog"
+                catalog.mkdir()
+                (catalog / "catalog.json").write_text(
                     json.dumps(snapshot), encoding="utf-8"
                 )
 
                 fetched = subprocess.run([
                     sys.executable, str(REPO / "scripts" / "raw_catalog.py"),
-                    "--registry-root", str(registry), "--raw-root", str(root / "client"),
+                    "--catalog-root", str(catalog), "--raw-root", str(root / "client"),
                     "--server-url", base, "fetch", "iv.dev.4.ff.1", "--format", "rosbag",
                 ], check=True, capture_output=True, text=True, env=env)
                 destination = root / "client" / json.loads(fetched.stdout)["path"]

@@ -1,5 +1,7 @@
 # iVINS dev_01 configuration catalog
 
+[Українська версія](README.uk.md)
+
 Status: Not available yet as a confirmed `dev_01` configuration set.
 
 The repository contains canonical `dev_01` OpenVINS templates:

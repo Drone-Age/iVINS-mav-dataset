@@ -167,11 +167,11 @@ class RawCatalogTest(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
-        self.registry = self.root / "registry"
+        self.catalog = self.root / "catalog"
         self.raw = self.root / "raw"
 
     def write_manifest(self, records):
-        path = self.registry / "datasets" / "fixture" / "manifest.yaml"
+        path = self.catalog / "datasets" / "fixture" / "manifest.yaml"
         path.parent.mkdir(parents=True)
         path.write_text(yaml.safe_dump({"dataset": "fixture", "recordings": records}, sort_keys=False), encoding="utf-8")
 
@@ -182,7 +182,7 @@ class RawCatalogTest(unittest.TestCase):
         return {"id": standard_id, "standard_id": standard_id, "ros_bag": data, "ros_bag2": {"status": "not-published", "url": None}}
 
     def run_cli(self, *arguments, check=True, env=None):
-        command = [sys.executable, str(SCRIPT), "--registry-root", str(self.registry), "--raw-root", str(self.raw), *arguments]
+        command = [sys.executable, str(SCRIPT), "--catalog-root", str(self.catalog), "--raw-root", str(self.raw), *arguments]
         return subprocess.run(command, check=check, capture_output=True, text=True, env=env)
 
     def write_tiny_ros1_bag(self, path):
@@ -235,12 +235,24 @@ class RawCatalogTest(unittest.TestCase):
         self.assertEqual(FixtureHandler.payloads["/one.bag"], (self.raw / result["path"]).read_bytes())
         self.assertFalse((self.raw / "sources.json").exists())
 
-    def test_all_four_are_probed_and_fastest_is_selected(self):
+    def test_all_four_are_probed_in_the_same_bounded_batch(self):
         self.write_manifest([self.record("x.four", ["/slow.bag", "/medium.bag", "/fast.bag", "/one.bag"])])
         result = json.loads(self.run_cli("fetch", "x.four", "--format", "rosbag").stdout)
         ranged = {path for path, is_range in FixtureHandler.requests if is_range}
         self.assertEqual({"/slow.bag", "/medium.bag", "/fast.bag", "/one.bag"}, ranged)
-        self.assertEqual(self.base_url + "/fast.bag", result["source_url"])
+        self.assertIn(
+            result["source_url"],
+            {self.base_url + path for path in ranged},
+        )
+
+    def test_viable_sources_are_ranked_by_measured_throughput(self):
+        results = [
+            {"url": "slow", "success": True, "seconds": 0.20, "bytes_per_second": 100},
+            {"url": "fast", "success": True, "seconds": 0.03, "bytes_per_second": 1000},
+            {"url": "medium", "success": True, "seconds": 0.06, "bytes_per_second": 500},
+            {"url": "failed", "success": False, "error": "offline"},
+        ]
+        self.assertEqual(["fast", "medium", "slow"], RAW_CATALOG.ranked_viable(results))
 
     def test_more_than_four_uses_bounded_first_batch(self):
         paths = [f"/many-{number}.bag" for number in range(6)]
@@ -326,7 +338,7 @@ class RawCatalogTest(unittest.TestCase):
         self.assertEqual("x.convert", result["source_standard_id"])
         self.assertEqual(source.relative_to(self.raw).as_posix(), result["source_path"])
         self.assertEqual(source_digest, result["source_sha256"])
-        self.assertEqual("not-published", result["target_registry_status"])
+        self.assertEqual("not-published", result["target_catalog_status"])
         self.assertEqual("rosbags", result["converter"])
         self.assertEqual("sha256-directory-v1", result["hash_kind"])
         resolved = json.loads(self.run_cli("resolve", "x.convert", "--format", "rosbag2").stdout)
@@ -348,7 +360,7 @@ class RawCatalogTest(unittest.TestCase):
     def test_rosbag2_conversion_failure_is_atomic(self):
         record = self.record("x.atomic", ["/one.bag"])
         source, _ = self.seed_local_rosbag(record, self.raw)
-        entry = RAW_CATALOG.load_registry(self.registry)["x.atomic"]
+        entry = RAW_CATALOG.load_catalog(self.catalog)["x.atomic"]
 
         def failed_run(command, **_kwargs):
             staged = Path(command[command.index("--dst") + 1])
