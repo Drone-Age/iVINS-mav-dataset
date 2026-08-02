@@ -235,12 +235,24 @@ class RawCatalogTest(unittest.TestCase):
         self.assertEqual(FixtureHandler.payloads["/one.bag"], (self.raw / result["path"]).read_bytes())
         self.assertFalse((self.raw / "sources.json").exists())
 
-    def test_all_four_are_probed_and_fastest_is_selected(self):
+    def test_all_four_are_probed_in_the_same_bounded_batch(self):
         self.write_manifest([self.record("x.four", ["/slow.bag", "/medium.bag", "/fast.bag", "/one.bag"])])
         result = json.loads(self.run_cli("fetch", "x.four", "--format", "rosbag").stdout)
         ranged = {path for path, is_range in FixtureHandler.requests if is_range}
         self.assertEqual({"/slow.bag", "/medium.bag", "/fast.bag", "/one.bag"}, ranged)
-        self.assertEqual(self.base_url + "/fast.bag", result["source_url"])
+        self.assertIn(
+            result["source_url"],
+            {self.base_url + path for path in ranged},
+        )
+
+    def test_viable_sources_are_ranked_by_measured_throughput(self):
+        results = [
+            {"url": "slow", "success": True, "seconds": 0.20, "bytes_per_second": 100},
+            {"url": "fast", "success": True, "seconds": 0.03, "bytes_per_second": 1000},
+            {"url": "medium", "success": True, "seconds": 0.06, "bytes_per_second": 500},
+            {"url": "failed", "success": False, "error": "offline"},
+        ]
+        self.assertEqual(["fast", "medium", "slow"], RAW_CATALOG.ranked_viable(results))
 
     def test_more_than_four_uses_bounded_first_batch(self):
         paths = [f"/many-{number}.bag" for number in range(6)]
