@@ -1,5 +1,7 @@
 # Dataset Server catalog client
 
+[Українська версія](raw-data-catalog.uk.md)
+
 Dataset Server v1 is authoritative for public metadata, publication state,
 immutable versions, sizes, and SHA-256 hashes. This repository commits a
 deterministic published-only snapshot and never commits payloads or credentials.
@@ -14,8 +16,9 @@ python scripts/catalog_admin.py import-catalog --check
 
 The importer validates schema `1.0`, published state, checksums, stable ordering,
 and safe download URLs before writes. It stages the complete result and manages
-only `catalog.json`, `CATALOG.md`, and `generated/`. Check mode is read-only and
-exits `3` for stale content. Without a URL, it uses the sibling server fixture.
+only `catalog.json`, `CATALOG.md`, `CATALOG.uk.md`, and `generated/`. Check mode
+is read-only and exits `3` for stale content. Without a URL, it uses the
+versioned repository fixture.
 
 ## Fetch
 

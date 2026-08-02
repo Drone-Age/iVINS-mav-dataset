@@ -6,7 +6,7 @@ import argparse
 import sys
 from collections.abc import Callable
 
-from scripts import catalog_admin, raw_catalog, validate_registry
+from scripts import catalog_admin, raw_catalog, validate_catalog
 
 
 def invoke(main: Callable[[], int], program: str, arguments: list[str]) -> int:
@@ -29,7 +29,7 @@ def main() -> int:
     if args.command == "validate":
         if forwarded:
             parser.error(f"unrecognized arguments: {' '.join(forwarded)}")
-        return validate_registry.main()
+        return validate_catalog.main()
     if args.command == "sync":
         return invoke(catalog_admin.main, "dsm-client sync", ["import-catalog", *forwarded])
     if args.command == "raw":

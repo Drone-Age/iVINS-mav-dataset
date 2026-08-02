@@ -137,7 +137,7 @@ dsm-client validate
 |---|---|---:|---|---|---|---|
 | Не призначено | `dev_01` | Ще не зареєстровано | Ще не зареєстровано | Ще не зареєстровано | Буде оголошено в [`manifest.yaml`](datasets/ivins/dev_01/manifest.yaml), коли стане доступним | [OpenVINS](configurations/ivins/OpenVINS/dev_01), [VINS-Mono](configurations/ivins/VINS-Mono/dev_01), [VINS-Fusion](configurations/ivins/VINS-Fusion/dev_01), [VINS-NEO](configurations/ivins/VINS-NEO/dev_01) |
 | Не призначено | `dev_02`, `dev_03`, `prod`, `future-products` | Ще не зареєстровано | Ще не зареєстровано | Ще не зареєстровано | Оголошується у [маніфесті профілю](datasets/ivins) | [OpenVINS](configurations/ivins/OpenVINS), [VINS-Mono](configurations/ivins/VINS-Mono), [VINS-Fusion](configurations/ivins/VINS-Fusion), [VINS-NEO](configurations/ivins/VINS-NEO) |
-| `iv.dev.4.ff.1` | `dev_4_flight_field_01` | Невідомо | Каталог: локальне імпортування, не публічне завантаження. Артефакт доступний на автентифікованому LAN-сервері за цим стандартним ID. [Спільний файл OneDrive](https://1drv.ms/u/c/43b02ab6ed7aabf6/IQDBuTo3UtHXSof4k6cDPAWiAaR3vkQkJit8j5QlpO7ZRP0?e=7Xa9pH) вказує лише походження; див. [інструкцію raw catalog](docs/raw-data-catalog.md) | Каталог: не опубліковано. На автентифікованому LAN-сервері є локально отриманий конвертуванням артефакт | Не надано | [Каталог профілю dev_04](configurations/ivins/profiles/dev_04/README.md) (відповідність застарілій назві `dev_04` очікує підтвердження) |
+| `iv.dev.4.ff.1` | `dev_4_flight_field_01` | Невідомо | Каталог: локальне імпортування, не публічне завантаження. Артефакт доступний на автентифікованому LAN-сервері за цим стандартним ID. [Спільний файл OneDrive](https://1drv.ms/u/c/43b02ab6ed7aabf6/IQDBuTo3UtHXSof4k6cDPAWiAaR3vkQkJit8j5QlpO7ZRP0?e=7Xa9pH) вказує лише походження; див. [інструкцію raw catalog](docs/raw-data-catalog.uk.md) | Каталог: не опубліковано. На автентифікованому LAN-сервері є локально отриманий конвертуванням артефакт | Не надано | [Каталог профілю dev_04](configurations/ivins/profiles/dev_04/README.uk.md) (канонічний профіль; застарілі псевдоніми оголошені в `config/profile-aliases.yaml`) |
 
 ### iCU
 
@@ -188,9 +188,10 @@ dsm-client validate
 Перед додаванням великого двійкового артефакту визначте й перевірте правило Git LFS
 у `.gitattributes`; не додавайте великі файли до звичайної історії Git.
 
-Запустіть `python scripts/validate_registry.py`, щоб перевірити YAML-маніфести та
-очікувану структуру каталогу. Валідатор потребує PyYAML
-(`python -m pip install pyyaml`).
+Запустіть `python scripts/validate_catalog.py` або `dsm-client validate`, щоб
+перевірити YAML-маніфести й очікувану структуру каталогу. Валідатор потребує
+PyYAML (`python -m pip install pyyaml`). Старий entrypoint
+`validate_registry.py` залишається deprecated wrapper протягом Client 1.x.
 
 Використовуйте [`scripts/raw_catalog.py`](scripts/raw_catalog.py) для ініціалізації,
 отримання, визначення шляхів і перевірки зовнішніх даних ROS у сусідньому каталозі

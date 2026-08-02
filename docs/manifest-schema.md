@@ -1,9 +1,11 @@
 # Dataset manifest schema
 
+[Українська версія](manifest-schema.uk.md)
+
 [Back to the repository catalog](../README.md) ·
 [Raw-data catalog guide](raw-data-catalog.md)
 
-Each `manifest.yaml` is a registry record, not a recording container.
+Each `manifest.yaml` is a catalog record, not a recording container.
 
 Required fields:
 
@@ -17,7 +19,7 @@ Required fields:
 Each recording may contain:
 
 - `id`: stable sequence identifier.
-- `standard_id`: required immutable human-readable registry identifier. It uses
+- `standard_id`: required immutable human-readable catalog identifier. It uses
   lowercase alphanumeric dot-separated segments and must be globally unique.
 - `download_url`: authoritative archive or landing-page URL.
 - `ground_truth_url`: authoritative ground-truth URL, or `null`.

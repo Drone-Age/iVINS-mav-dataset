@@ -1,5 +1,7 @@
 # iVINS dev_02 equipment configuration
 
+[Українська версія](equipment-configuration.uk.md)
+
 ## Profile identity and status
 
 - Displayed profile: `dev_02`

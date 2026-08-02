@@ -1,5 +1,7 @@
 # iVINS dev_01 VINS configurations
 
+[Українська версія](vins-configurations.uk.md)
+
 Status: A canonical candidate exists; runtime validation is pending.
 
 | Implementation | Parameter Directory | Status |

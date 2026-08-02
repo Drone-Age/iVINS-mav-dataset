@@ -1,5 +1,7 @@
 # iVINS dev_02 configuration catalog
 
+[Українська версія](README.uk.md)
+
 Status: Not available yet.
 
 No substantive configuration files are currently registered for `dev_02`.
