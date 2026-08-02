@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "remove_in": "2.0.0",
+  "aliases": {
+    "general": "all",
+    "dev_0": "dev_01",
+    "dev_2": "dev_02",
+    "dev_3": "dev_03",
+    "dev_4": "dev_04",
+    "dev4": "dev_04"
+  }
+}

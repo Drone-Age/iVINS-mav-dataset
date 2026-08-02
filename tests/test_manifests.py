@@ -30,6 +30,16 @@ class ManifestTest(unittest.TestCase):
             with self.subTest(manifest=str(manifest.relative_to(ROOT))):
                 jsonschema.validate(yaml.safe_load(manifest.read_text(encoding="utf-8")), schema)
 
+    def test_contract_fixtures(self):
+        fixtures = {
+            "dataset-manifest.schema.json": "dataset-manifest.valid.json",
+            "family-profiles.schema.json": "family-profiles.valid.json",
+            "profile-aliases.schema.json": "profile-aliases.valid.json",
+        }
+        for schema_name, fixture_name in fixtures.items():
+            with self.subTest(schema=schema_name):
+                self.validate(schema_name, ROOT / "fixtures" / fixture_name)
+
 
 if __name__ == "__main__":
     unittest.main()

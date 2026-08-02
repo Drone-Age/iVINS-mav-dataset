@@ -3,6 +3,12 @@
   "$id": "https://github.com/DataSetsManager/client/releases/download/schema-dataset-v1.0.0/dataset-manifest.schema.json",
   "title": "DataSetsManager dataset manifest",
   "type": "object",
+  "$defs": {
+    "recording": {
+      "type": "object",
+      "minProperties": 1
+    }
+  },
   "required": ["schema_version", "dataset", "profile", "status", "description", "recordings"],
   "properties": {
     "schema_version": {"const": 1},
@@ -10,6 +16,6 @@
     "profile": {"type": "string", "minLength": 1},
     "status": {"enum": ["placeholder", "available", "deprecated"]},
     "description": {"type": "string"},
-    "recordings": {"type": "array", "items": {"type": "object"}}
+    "recordings": {"type": "array", "items": {"$ref": "#/$defs/recording"}}
   }
 }

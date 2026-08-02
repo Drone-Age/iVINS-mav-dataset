@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "default_profile": "all",
+  "families": {
+    "ivins": ["all", "dev_01", "dev_02", "dev_03", "dev_04"]
+  }
+}

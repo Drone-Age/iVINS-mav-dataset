@@ -25,7 +25,7 @@ importer. `--check` is read-only and exits nonzero when they are stale.
 
 Fetched payloads live below
 `datasets/<family>/artifacts/<stable-id>/<format>/` and are narrowly ignored by
-Git. This replaces the former sibling `../iVINS-mav-dataset-raw` default;
+Git. This replaces the former raw-data sibling-checkout default;
 `--raw-root` remains an expert/test migration override.
 
 Publication requires `DSM_SERVER_TOKEN`:

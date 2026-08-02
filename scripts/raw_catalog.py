@@ -69,8 +69,8 @@ CACHE_TTL_SECONDS = 24 * 60 * 60
 README_TEXT = """# iVINS MAV raw-data catalog
 
 This directory stores only dataset artifacts downloaded from verified direct
-external registry URLs. It is managed by `scripts/raw_catalog.py`; do not place
-locally produced or manually added files here or commit it into the registry.
+external catalog URLs. It is managed by `scripts/raw_catalog.py`; do not place
+locally produced or manually added files here or commit it into the catalog.
 
 Layout:
 
@@ -98,11 +98,11 @@ def raw_root(args: argparse.Namespace) -> Path:
     return Path(value).expanduser().resolve() if value else REPO_ROOT
 
 
-def registry_root(args: argparse.Namespace) -> Path:
-    return Path(args.registry_root).expanduser().resolve() if args.registry_root else REPO_ROOT
+def catalog_root(args: argparse.Namespace) -> Path:
+    return Path(args.catalog_root).expanduser().resolve() if args.catalog_root else REPO_ROOT
 
 
-def load_registry(root: Path) -> dict[str, dict[str, object]]:
+def load_catalog(root: Path) -> dict[str, dict[str, object]]:
     generated = root / "catalog.json"
     if generated.exists():
         snapshot = json.loads(generated.read_text(encoding="utf-8"))
@@ -129,7 +129,7 @@ def load_registry(root: Path) -> dict[str, dict[str, object]]:
             if not standard_id:
                 continue
             if standard_id in entries:
-                raise CatalogError(f"duplicate standard_id in registry: {standard_id}")
+                raise CatalogError(f"duplicate standard_id in catalog: {standard_id}")
             entries[standard_id] = {
                 "dataset": data["dataset"],
                 "technical_id": recording["id"],
@@ -254,7 +254,7 @@ def unavailable_message(entry: dict[str, object], requested_format: str, metadat
     return f"{entry['standard_id']} {requested_format} is {status}{suffix}"
 
 
-def registry_sources(metadata: dict[str, object]) -> list[str]:
+def catalog_sources(metadata: dict[str, object]) -> list[str]:
     result = [metadata.get("url")] + list(metadata.get("mirrors") or [])
     return list(dict.fromkeys(value for value in result if isinstance(value, str)))
 
@@ -513,7 +513,7 @@ def redacted_url(value: str) -> str:
 
 def source_state(entry: dict[str, object], requested_format: str, root: Path) -> dict[str, object]:
     metadata = format_metadata(entry, requested_format)
-    candidates = registry_sources(metadata)
+    candidates = catalog_sources(metadata)
     cache = load_cache(root)["sources"]
     now = time.time()
     recent = []
@@ -707,7 +707,7 @@ def fetch(entry: dict[str, object], requested_format: str, root: Path) -> dict[s
             raise CatalogError(str(exc)) from exc
         candidates = [str(resolved["resolved_url"])]
     else:
-        candidates = registry_sources(metadata)
+        candidates = catalog_sources(metadata)
     if not candidates:
         raise CatalogError(f"{entry['standard_id']} {requested_format} has no direct URL")
 
@@ -869,8 +869,8 @@ def convert_rosbag_to_rosbag2(
         "source_format": "rosbag",
         "source_path": source.relative_to(root).as_posix(),
         "source_sha256": source_record.get("sha256"),
-        "source_registry_status": format_metadata(entry, "rosbag").get("status"),
-        "target_registry_status": format_metadata(entry, "rosbag2").get("status"),
+        "source_catalog_status": format_metadata(entry, "rosbag").get("status"),
+        "target_catalog_status": format_metadata(entry, "rosbag2").get("status"),
         "source_kind": "conversion",
         "converter": "rosbags",
         "converter_version": converter_version,
@@ -906,7 +906,7 @@ def convert_from_alternate(
             raise CatalogError(
                 f"{entry['standard_id']} {requested_format} is "
                 f"{format_metadata(entry, requested_format).get('status', 'missing')} and can be "
-                f"converted from {source_format}, but the source is not local and its registry "
+                f"converted from {source_format}, but the source is not local and its catalog "
                 f"status is {source_status}; make the source available first"
             )
     if requested_format == "rosbag2" and source_format == "rosbag":
@@ -992,7 +992,7 @@ def local_status(entry: dict[str, object], requested_format: str, root: Path) ->
         "standard_id": entry["standard_id"],
         "dataset": entry["dataset"],
         "format": requested_format,
-        "registry_status": metadata.get("status"),
+        "catalog_status": metadata.get("status"),
         "source_url": metadata.get("url"),
         "local_status": "available" if path is not None else "missing",
         "path": str(path) if path is not None else None,
@@ -1261,7 +1261,8 @@ def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("--raw-root", help=f"expert/test artifact root (default: repository; env: {RAW_ENV})")
     result.add_argument("--server-url", help=f"Dataset Server base URL (env: {SERVER_ENV})")
-    result.add_argument("--registry-root", help=argparse.SUPPRESS)
+    result.add_argument("--catalog-root", help="catalog checkout root (default: repository)")
+    result.add_argument("--registry-root", dest="catalog_root", help=argparse.SUPPRESS)
     commands = result.add_subparsers(dest="command", required=True)
     commands.add_parser("init", help="initialize the raw catalog without overwriting files")
     for name in ("fetch", "resolve"):
@@ -1283,14 +1284,14 @@ def parser() -> argparse.ArgumentParser:
         "resolve-source", help="resolve external share metadata without downloading or writing catalog state"
     )
     add_entry_format_arguments(resolve_remote)
-    commands.add_parser("list", aliases=["status"], help="list registry and local availability")
+    commands.add_parser("list", aliases=["status"], help="list catalog and local availability")
     return result
 
 
 def main() -> int:
     args = parser().parse_args()
     try:
-        entries = load_registry(registry_root(args))
+        entries = load_catalog(catalog_root(args))
         return {
             "init": command_init,
             "fetch": command_fetch,
