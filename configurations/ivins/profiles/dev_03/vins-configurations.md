@@ -2,6 +2,5 @@
 
 Status: Not available yet.
 
-No VINS implementation parameter directory is currently available for displayed
-profile `dev_03`. Legacy `dev_3` directories contain placeholders only, and
-their mapping to `dev_03` is pending confirmation.
+Canonical `dev_03` implementation directories contain placeholders only. The
+former `dev_3` value is a compatibility alias.

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DataSetsManager/client/releases/download/schema-profile-aliases-v1.0.0/profile-aliases.schema.json",
+  "title": "DataSetsManager profile aliases",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "remove_in", "aliases"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "remove_in": {"const": "2.0.0"},
+    "aliases": {
+      "type": "object",
+      "additionalProperties": {"enum": ["all", "dev_01", "dev_02", "dev_03", "dev_04"]},
+      "required": ["general", "dev_0", "dev_2", "dev_3", "dev_4", "dev4"]
+    }
+  }
+}

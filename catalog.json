@@ -13,8 +13,8 @@
       ],
       "calibrations": [
         {
-          "name": "Kalibr dev4 try1",
-          "path": "configurations/ivins/kalibr/dev4/try1"
+          "name": "Kalibr dev_04 try1",
+          "path": "configurations/ivins/kalibr/dev_04/try1"
         }
       ],
       "derivable_formats": [

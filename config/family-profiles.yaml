@@ -1,0 +1,11 @@
+schema_version: "1.0"
+default_profile: all
+families:
+  ivins: [all, dev_01, dev_02, dev_03, dev_04, prod, future-products]
+  euroc: [all]
+  tum-vi: [all]
+  rpng-ar-table: [all]
+  rpng-openvins: [all]
+  uzh-fpv: [all]
+  kaist-urban: [all]
+  kaist-vio: [all]

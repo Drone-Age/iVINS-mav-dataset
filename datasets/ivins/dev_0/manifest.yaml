@@ -1,8 +1,0 @@
-schema_version: 1
-dataset: ivins
-profile: dev_0
-status: placeholder
-description: "Registry placeholder for iVINS dev_0 recordings."
-recordings: []
-maintainer_notes: "Publish authoritative links and checksums after the recordings are approved."
-

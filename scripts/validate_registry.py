@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate registry manifests and required starter directories."""
+"""Validate catalog manifests and required starter directories."""
 
 from pathlib import Path
 import re
@@ -13,7 +13,7 @@ STATUSES = {"placeholder", "available", "deprecated"}
 FORMAT_STATUSES = {"verified", "resolvable", "local-import", "catalog-only", "not-published", "not-available"}
 STANDARD_ID_PATTERN = re.compile(r"^[a-z0-9]+(?:\.[a-z0-9]+)+$")
 IMPLEMENTATIONS = ("OpenVINS", "VINS-Mono", "VINS-Fusion", "VINS-NEO")
-IVINS_PROFILES = ("dev_0", "dev_2", "dev_3", "prod", "future-products")
+FAMILY_PROFILES = ("dev_01", "dev_02", "dev_03", "dev_04", "prod", "future-products")
 
 
 def validate_format(path: Path, label: str, value: object) -> list[str]:
@@ -154,14 +154,14 @@ def main() -> int:
             if not path.is_dir():
                 errors.append(f"Missing directory: {path.relative_to(ROOT)}")
     for implementation in IMPLEMENTATIONS:
-        for profile in IVINS_PROFILES:
+        for profile in FAMILY_PROFILES:
             path = ROOT / "configurations" / "ivins" / implementation / profile
             if not path.is_dir():
                 errors.append(f"Missing directory: {path.relative_to(ROOT)}")
     if errors:
         print("\n".join(errors))
         return 1
-    print(f"Registry valid: {len(manifests)} manifests")
+    print(f"Catalog valid: {len(manifests)} manifests")
     return 0
 
 

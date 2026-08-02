@@ -2,7 +2,7 @@ schema_version: 1
 dataset: ivins
 profile: future-products
 status: placeholder
-description: "Registry placeholder for future iVINS product recordings."
+description: "Catalog placeholder for future iVINS product recordings."
 recordings: []
 maintainer_notes: "Create product-specific profiles when hardware and recordings are approved."
 

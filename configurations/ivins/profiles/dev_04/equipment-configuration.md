@@ -4,7 +4,7 @@
 
 - Displayed profile: `dev_04`
 - Status: TODO — Not specified
-- Legacy-name relationship: TODO — mapping to legacy `dev_4` or Kalibr `dev4` is pending confirmation
+- Compatibility aliases: `dev_4` and `dev4` map to canonical `dev_04`
 
 ## Vehicle and platform
 

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DataSetsManager/client/releases/download/schema-family-profiles-v1.0.0/family-profiles.schema.json",
+  "title": "DataSetsManager family profiles",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "default_profile", "families"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "default_profile": {"const": "all"},
+    "families": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "contains": {"const": "all"},
+        "items": {"type": "string", "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$"}
+      }
+    }
+  }
+}

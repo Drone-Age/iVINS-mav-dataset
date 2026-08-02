@@ -25,26 +25,42 @@ from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.request import Request, urlopen
 
 try:
+    from .env_compat import value as env_value
+except ImportError:
+    try:
+        from scripts.env_compat import value as env_value
+    except ImportError:  # direct script execution
+        from env_compat import value as env_value
+
+try:
     import yaml
 except ImportError as exc:  # pragma: no cover - environment error
     raise SystemExit("PyYAML is required: python -m pip install pyyaml") from exc
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-RAW_ENV = "IVINS_RAW_ROOT"
-SERVER_ENV = "IVINS_DATASET_SERVER_URL"
-TOKEN_ENV = "IVINS_DATASET_SERVER_TOKEN"
+RAW_ENV = "DSM_RAW_ROOT"
+LEGACY_RAW_ENV = "IVINS_RAW_ROOT"
+SERVER_ENV = "DSM_SERVER_URL"
+LEGACY_SERVER_ENV = "IVINS_DATASET_SERVER_URL"
+TOKEN_ENV = "DSM_SERVER_TOKEN"
+LEGACY_TOKEN_ENV = "IVINS_DATASET_SERVER_TOKEN"
 FORMATS = {"rosbag": ("ros_bag", "data.bag"), "rosbag2": ("ros_bag2", "data")}
 CONVERSIONS = {("rosbag", "rosbag2"): "rosbags"}
 ROSBAGS_REQUIREMENT = "rosbags==0.11.3"
 FETCHABLE_STATUS = "verified"
 RESOLVABLE_STATUS = "resolvable"
-ONEDRIVE_TOKEN_ENV = "IVINS_ONEDRIVE_TOKEN"
-ONEDRIVE_API_ENV = "IVINS_ONEDRIVE_API_ROOT"
+ONEDRIVE_TOKEN_ENV = "DSM_ONEDRIVE_TOKEN"
+LEGACY_ONEDRIVE_TOKEN_ENV = "IVINS_ONEDRIVE_TOKEN"
+ONEDRIVE_API_ENV = "DSM_ONEDRIVE_API_ROOT"
+LEGACY_ONEDRIVE_API_ENV = "IVINS_ONEDRIVE_API_ROOT"
 ONEDRIVE_API_DEFAULT = "https://graph.microsoft.com/v1.0"
-GOOGLE_API_KEY_ENV = "IVINS_GOOGLE_DRIVE_API_KEY"
-GOOGLE_TOKEN_ENV = "IVINS_GOOGLE_DRIVE_TOKEN"
-GOOGLE_API_ENV = "IVINS_GOOGLE_DRIVE_API_ROOT"
+GOOGLE_API_KEY_ENV = "DSM_GOOGLE_DRIVE_API_KEY"
+LEGACY_GOOGLE_API_KEY_ENV = "IVINS_GOOGLE_DRIVE_API_KEY"
+GOOGLE_TOKEN_ENV = "DSM_GOOGLE_DRIVE_TOKEN"
+LEGACY_GOOGLE_TOKEN_ENV = "IVINS_GOOGLE_DRIVE_TOKEN"
+GOOGLE_API_ENV = "DSM_GOOGLE_DRIVE_API_ROOT"
+LEGACY_GOOGLE_API_ENV = "IVINS_GOOGLE_DRIVE_API_ROOT"
 GOOGLE_API_DEFAULT = "https://www.googleapis.com/drive/v3"
 PROBE_BYTES = 64 * 1024
 PROBE_TIMEOUT_SECONDS = 5
@@ -78,7 +94,7 @@ class CandidateError(CatalogError):
 
 
 def raw_root(args: argparse.Namespace) -> Path:
-    value = args.raw_root or os.environ.get(RAW_ENV)
+    value = args.raw_root or env_value(RAW_ENV, LEGACY_RAW_ENV)
     return Path(value).expanduser().resolve() if value else REPO_ROOT
 
 
@@ -253,7 +269,7 @@ def api_json(url: str, headers: dict[str, str], service: str) -> dict[str, objec
         url,
         headers={
             "Accept": "application/json",
-            "User-Agent": "iVINS-mav-dataset-raw/1",
+            "User-Agent": "datasetsmanager-client/1",
             **headers,
         },
     )
@@ -299,12 +315,12 @@ def resolve_onedrive_folder(
     parts = [part for part in selector.replace("\\", "/").split("/") if part]
     if not parts or any(part in {".", ".."} for part in parts):
         raise CandidateError("OneDrive selector must be a safe relative path")
-    token = token or os.environ.get(ONEDRIVE_TOKEN_ENV)
+    token = token or env_value(ONEDRIVE_TOKEN_ENV, LEGACY_ONEDRIVE_TOKEN_ENV)
     if not token:
         raise CandidateError(
             f"OneDrive Graph resolution requires {ONEDRIVE_TOKEN_ENV}; anonymous access is unsupported"
         )
-    api_root = (api_root or os.environ.get(ONEDRIVE_API_ENV) or ONEDRIVE_API_DEFAULT).rstrip("/")
+    api_root = (api_root or env_value(ONEDRIVE_API_ENV, LEGACY_ONEDRIVE_API_ENV) or ONEDRIVE_API_DEFAULT).rstrip("/")
     root = graph_json(f"{api_root}/shares/{onedrive_share_id(share_url)}/driveItem", token)
     item_id = root.get("id")
     drive_id = (root.get("parentReference") or {}).get("driveId")
@@ -352,12 +368,12 @@ def resolve_onedrive_file(
     share_url = resolver.get("share_url")
     if not isinstance(share_url, str):
         raise CandidateError("OneDrive file resolver requires share_url")
-    token = token or os.environ.get(ONEDRIVE_TOKEN_ENV)
+    token = token or env_value(ONEDRIVE_TOKEN_ENV, LEGACY_ONEDRIVE_TOKEN_ENV)
     if not token:
         raise CandidateError(
             f"OneDrive Graph resolution requires {ONEDRIVE_TOKEN_ENV}; anonymous access is unsupported"
         )
-    api_root = (api_root or os.environ.get(ONEDRIVE_API_ENV) or ONEDRIVE_API_DEFAULT).rstrip("/")
+    api_root = (api_root or env_value(ONEDRIVE_API_ENV, LEGACY_ONEDRIVE_API_ENV) or ONEDRIVE_API_DEFAULT).rstrip("/")
     item = graph_json(f"{api_root}/shares/{onedrive_share_id(share_url)}/driveItem", token)
     filename = item.get("name")
     download_url = item.get("@microsoft.graph.downloadUrl")
@@ -411,14 +427,14 @@ def resolve_google_drive_folder(
     if not parts or any(part in {".", ".."} for part in parts):
         raise CandidateError("Google Drive selector must be a safe relative path")
     folder_id = google_drive_folder_id(share_url)
-    api_key = api_key or os.environ.get(GOOGLE_API_KEY_ENV)
-    token = token or os.environ.get(GOOGLE_TOKEN_ENV)
+    api_key = api_key or env_value(GOOGLE_API_KEY_ENV, LEGACY_GOOGLE_API_KEY_ENV)
+    token = token or env_value(GOOGLE_TOKEN_ENV, LEGACY_GOOGLE_TOKEN_ENV)
     if not api_key and not token:
         raise CandidateError(
             f"Google Drive resolution requires {GOOGLE_API_KEY_ENV} for public metadata "
             f"or {GOOGLE_TOKEN_ENV} for OAuth access"
         )
-    api_root = (api_root or os.environ.get(GOOGLE_API_ENV) or GOOGLE_API_DEFAULT).rstrip("/")
+    api_root = (api_root or env_value(GOOGLE_API_ENV, LEGACY_GOOGLE_API_ENV) or GOOGLE_API_DEFAULT).rstrip("/")
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     credential_query = {"key": api_key} if api_key else {}
     item = None
@@ -533,7 +549,7 @@ def probe_candidate(
     request = Request(
         source_url,
         headers={
-            "User-Agent": "iVINS-mav-dataset-raw/1",
+            "User-Agent": "datasetsmanager-client/1",
             "Range": f"bytes=0-{PROBE_BYTES - 1}",
             "Accept-Encoding": "identity",
             **(request_headers or {}),
@@ -639,7 +655,7 @@ def download_candidate(
             request = Request(
                 source_url,
                 headers={
-                    "User-Agent": "iVINS-mav-dataset-raw/1",
+                    "User-Agent": "datasetsmanager-client/1",
                     "Accept-Encoding": "identity",
                     **(request_headers or {}),
                 },
@@ -991,7 +1007,7 @@ def get_entry(entries: dict[str, dict[str, object]], standard_id: str) -> dict[s
 
 
 def server_url(args: argparse.Namespace) -> str:
-    value = args.server_url or os.environ.get(SERVER_ENV, "")
+    value = args.server_url or env_value(SERVER_ENV, LEGACY_SERVER_ENV, "")
     if not value:
         raise CatalogError(f"Dataset Server URL is required (--server-url or {SERVER_ENV})")
     return value.rstrip("/")
@@ -1050,7 +1066,11 @@ def fetch_from_server(
     temporary = Path(temporary_name)
     digest, count = hashlib.sha256(), 0
     try:
-        request_value = Request(url, headers={"Accept": "application/octet-stream"})
+        request_headers = {"Accept": "application/octet-stream"}
+        token = env_value(TOKEN_ENV, LEGACY_TOKEN_ENV)
+        if token:
+            request_headers["Authorization"] = f"Bearer {token}"
+        request_value = Request(url, headers=request_headers)
         with os.fdopen(fd, "wb") as stream, urlopen(request_value, timeout=60) as response:
             while True:
                 chunk = response.read(1024 * 1024)
@@ -1127,7 +1147,7 @@ def upload_file(url: str, source: Path, token: str) -> dict[str, object]:
 
 
 def publish_to_server(args: argparse.Namespace) -> dict[str, object]:
-    token = os.environ.get(TOKEN_ENV, "")
+    token = env_value(TOKEN_ENV, LEGACY_TOKEN_ENV, "")
     if not token:
         raise CatalogError(f"publisher credential is required in {TOKEN_ENV}")
     source = Path(args.path).expanduser().resolve()

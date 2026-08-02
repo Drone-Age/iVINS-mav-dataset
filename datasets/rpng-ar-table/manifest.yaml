@@ -1,6 +1,6 @@
 schema_version: 1
 dataset: rpng-ar-table
-profile: null
+profile: all
 status: available
 description: "RPNG indoor AR table visual-inertial sequences."
 homepage: "https://github.com/rpng/ar_table_dataset"

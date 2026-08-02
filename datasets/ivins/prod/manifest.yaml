@@ -2,7 +2,7 @@ schema_version: 1
 dataset: ivins
 profile: prod
 status: placeholder
-description: "Registry placeholder for iVINS production-profile recordings."
+description: "Catalog placeholder for iVINS production-profile recordings."
 recordings: []
 maintainer_notes: "Publish authoritative links and checksums after the recordings are approved."
 

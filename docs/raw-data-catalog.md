@@ -7,7 +7,7 @@ deterministic published-only snapshot and never commits payloads or credentials.
 ## Import
 
 ```bash
-export IVINS_DATASET_SERVER_URL=http://127.0.0.1:8080
+export DSM_SERVER_URL=http://127.0.0.1:8080
 python scripts/catalog_admin.py import-catalog
 python scripts/catalog_admin.py import-catalog --check
 ```
@@ -41,7 +41,7 @@ an expert/test override for old catalog migration.
 ## Publish
 
 ```bash
-export IVINS_DATASET_SERVER_TOKEN=server-issued-secret
+export DSM_SERVER_TOKEN=server-issued-secret
 python scripts/raw_catalog.py publish ID --format rosbag --version 1 \
   --path data.bag --metadata public-metadata.json
 ```

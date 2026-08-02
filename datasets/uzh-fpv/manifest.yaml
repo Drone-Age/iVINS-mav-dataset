@@ -1,6 +1,6 @@
 schema_version: 1
 dataset: uzh-fpv
-profile: null
+profile: all
 status: available
 description: "UZH-FPV indoor drone-racing visual-inertial sequences cataloged by OpenVINS."
 homepage: "https://fpv.ifi.uzh.ch/"

@@ -1,4 +1,8 @@
-# iVINS MAV Dataset Registry
+# DataSetsManager Client
+
+**English** | [Українська](README.uk.md)
+
+Current Client version: **1.0.0**.
 
 > Dataset Server v1 is the source of truth for published metadata and binaries.
 > See the generated [public catalog](CATALOG.md).
@@ -6,14 +10,16 @@
 ## Clone, import, fetch, and publish
 
 ```bash
-python scripts/catalog_admin.py import-catalog
-python scripts/catalog_admin.py import-catalog --check
-python scripts/raw_catalog.py fetch iv.dev.4.ff.1 --format rosbag
-python scripts/raw_catalog.py fetch iv.dev.4.ff.1 --format rosbag2
+python -m pip install -e .
+dsm-client sync
+dsm-client sync --check
+dsm-client fetch iv.dev.4.ff.1 --format rosbag
+dsm-client fetch iv.dev.4.ff.1 --format rosbag2
+dsm-client validate
 ```
 
-Set `IVINS_DATASET_SERVER_URL` to the server base URL. Without it, the importer
-uses the versioned sibling contract fixture for reproducible offline work.
+Set `DSM_SERVER_URL` to the server base URL. Without it, the importer
+uses the versioned local test fixture for reproducible offline work.
 Generated `catalog.json`, `CATALOG.md`, and `generated/` are replaced by the
 importer. `--check` is read-only and exits nonzero when they are stale.
 
@@ -22,7 +28,7 @@ Fetched payloads live below
 Git. This replaces the former sibling `../iVINS-mav-dataset-raw` default;
 `--raw-root` remains an expert/test migration override.
 
-Publication requires `IVINS_DATASET_SERVER_TOKEN`:
+Publication requires `DSM_SERVER_TOKEN`:
 
 ```bash
 python scripts/raw_catalog.py publish ID --format rosbag --version 1 \
@@ -32,9 +38,10 @@ python scripts/raw_catalog.py publish ID --format rosbag --version 1 \
 The client calculates size/SHA-256 and uses the authenticated v1 lifecycle
 without persisting the token. Run `import-catalog` after publication.
 
-**English** | [Українська](README.uk.md)
+The former scripts and `IVINS_*` environment variables remain compatibility
+interfaces through Client 1.x. `DSM_*` always takes precedence.
 
-This repository is a registry for evaluating multiple visual-inertial navigation
+This repository is a client catalog for evaluating multiple visual-inertial navigation
 systems (VINS) against public and iVINS MAV recordings. Dataset recordings are
 **not stored in this repository**. Manifests point to authoritative download
 locations, ground truth, and implementation-specific YAML configurations.
@@ -64,7 +71,7 @@ and [iVINS calibration reports](calibration-reports/ivins/).
 | `e.mh.4.d` | MH_04_difficult | 92 | [ROS Bag](http://robotics.ethz.ch/~asl-datasets/ijrr_euroc_mav_dataset/machine_hall/MH_04_difficult/MH_04_difficult.bag) | [ROS Bag2](https://drive.google.com/file/d/1eC8joRXo1rh0wzOpq3e-B4dQ8-w6wZYz/view?usp=drive_link) | [Trajectory](https://github.com/rpng/open_vins/tree/master/ov_data/euroc_mav) | [euroc_mav](https://github.com/rpng/open_vins/tree/master/config/euroc_mav) |
 | `e.mh.5.d` | MH_05_difficult | 98 | [ROS Bag](http://robotics.ethz.ch/~asl-datasets/ijrr_euroc_mav_dataset/machine_hall/MH_05_difficult/MH_05_difficult.bag) | [ROS Bag2](https://drive.google.com/file/d/1zoN94K1Afrp7HXSduRLkJBiEjPKdk1UA/view?usp=drive_link) | [Trajectory](https://github.com/rpng/open_vins/tree/master/ov_data/euroc_mav) | [euroc_mav](https://github.com/rpng/open_vins/tree/master/config/euroc_mav) |
 
-Registry metadata: [`datasets/euroc/manifest.yaml`](datasets/euroc/manifest.yaml).
+Catalog metadata: [`datasets/euroc/manifest.yaml`](datasets/euroc/manifest.yaml).
 
 ### TUM-VI
 
@@ -77,7 +84,7 @@ Registry metadata: [`datasets/euroc/manifest.yaml`](datasets/euroc/manifest.yaml
 | `t.r.5` | room5 | 132 | [ROS Bag](http://vision.in.tum.de/tumvi/calibrated/512_16/dataset-room5_512_16.bag) | Not published | [Trajectory](https://github.com/rpng/open_vins/tree/master/ov_data/tum_vi) | [tum_vi](https://github.com/rpng/open_vins/tree/master/config/tum_vi) |
 | `t.r.6` | room6 | 67 | [ROS Bag](http://vision.in.tum.de/tumvi/calibrated/512_16/dataset-room6_512_16.bag) | Not published | [Trajectory](https://github.com/rpng/open_vins/tree/master/ov_data/tum_vi) | [tum_vi](https://github.com/rpng/open_vins/tree/master/config/tum_vi) |
 
-Registry metadata: [`datasets/tum-vi/manifest.yaml`](datasets/tum-vi/manifest.yaml).
+Catalog metadata: [`datasets/tum-vi/manifest.yaml`](datasets/tum-vi/manifest.yaml).
 
 ### RPNG AR Table
 
@@ -151,9 +158,9 @@ proof of validated runtime compatibility.
 
 | ID | Dataset Name | Size | ROS Bag | ROS Bag2 | Ground Truth | Configurations |
 |---|---|---:|---|---|---|---|
-| Not assigned | `dev_0` | Not yet registered | Not yet registered | Not yet registered | Declared in [`manifest.yaml`](datasets/ivins/dev_0/manifest.yaml) when available | [OpenVINS](configurations/ivins/OpenVINS/dev_0), [VINS-Mono](configurations/ivins/VINS-Mono/dev_0), [VINS-Fusion](configurations/ivins/VINS-Fusion/dev_0), [VINS-NEO](configurations/ivins/VINS-NEO/dev_0) |
-| Not assigned | `dev_2`, `dev_3`, `prod`, `future-products` | Not yet registered | Not yet registered | Not yet registered | Declared per [profile manifest](datasets/ivins) | [OpenVINS](configurations/ivins/OpenVINS), [VINS-Mono](configurations/ivins/VINS-Mono), [VINS-Fusion](configurations/ivins/VINS-Fusion), [VINS-NEO](configurations/ivins/VINS-NEO) |
-| `iv.dev.4.ff.1` | `dev_4_flight_field_01` | Unknown | Registry: local import, not a public download. An authenticated LAN server has the artifact under this standard ID. The [OneDrive share](https://1drv.ms/u/c/43b02ab6ed7aabf6/IQDBuTo3UtHXSof4k6cDPAWiAaR3vkQkJit8j5QlpO7ZRP0?e=7Xa9pH) is provenance only; see the [raw catalog guide](docs/raw-data-catalog.md) | Registry: not published. The authenticated LAN server has a locally derived artifact | Not provided | [dev_04 profile catalog](configurations/ivins/profiles/dev_04/README.md) (legacy `dev_4` mapping pending confirmation) |
+| Not assigned | `dev_01` | Not yet registered | Not yet registered | Not yet registered | Declared in [`manifest.yaml`](datasets/ivins/dev_01/manifest.yaml) when available | [OpenVINS](configurations/ivins/OpenVINS/dev_01), [VINS-Mono](configurations/ivins/VINS-Mono/dev_01), [VINS-Fusion](configurations/ivins/VINS-Fusion/dev_01), [VINS-NEO](configurations/ivins/VINS-NEO/dev_01) |
+| Not assigned | `dev_02`, `dev_03`, `prod`, `future-products` | Not yet registered | Not yet registered | Not yet registered | Declared per [profile manifest](datasets/ivins) | [OpenVINS](configurations/ivins/OpenVINS), [VINS-Mono](configurations/ivins/VINS-Mono), [VINS-Fusion](configurations/ivins/VINS-Fusion), [VINS-NEO](configurations/ivins/VINS-NEO) |
+| `iv.dev.4.ff.1` | `dev_4_flight_field_01` | Unknown | Registry: local import, not a public download. An authenticated LAN server has the artifact under this standard ID. The [OneDrive share](https://1drv.ms/u/c/43b02ab6ed7aabf6/IQDBuTo3UtHXSof4k6cDPAWiAaR3vkQkJit8j5QlpO7ZRP0?e=7Xa9pH) is provenance only; see the [raw catalog guide](docs/raw-data-catalog.md) | Registry: not published. The authenticated LAN server has a locally derived artifact | Not provided | [dev_04 profile catalog](configurations/ivins/profiles/dev_04/README.md) (canonical profile; legacy aliases are declared in `config/profile-aliases.yaml`) |
 
 ### iCU
 
@@ -186,13 +193,13 @@ until a recording is registered.
   files. Do not assume calibration or estimator settings are interchangeable.
 - Placeholder directories contain `.gitkeep` until reviewed configuration files
   are contributed.
-- The OpenVINS `dev_0` YAML files are templates only. Replace every required
+- The OpenVINS `dev_01` YAML files are templates only. Replace every required
   placeholder with measured calibration and reviewed estimator settings before use.
-- Generated Kalibr artifacts for the iVINS `dev4` profile belong in
-  [`configurations/ivins/kalibr/dev4`](configurations/ivins/kalibr/dev4); only
+- Generated Kalibr artifacts for the iVINS `dev_04` profile belong in
+  [`configurations/ivins/kalibr/dev_04`](configurations/ivins/kalibr/dev_04); only
   commit outputs from an actual, traceable Kalibr run. The Kalibr path keeps the
-  explicitly reserved name `dev4`; implementation configurations use `dev_4` to
-  follow the established `dev_0`, `dev_2`, and `dev_3` convention.
+  explicitly reserved name `dev_04`; implementation configurations use `dev_04` to
+  follow the established `dev_01`, `dev_02`, and `dev_03` convention.
 - `locks/` records reproducible dataset/configuration revisions; `test-suites/`
   groups repeatable evaluation scenarios.
 
@@ -205,7 +212,7 @@ large binary artifact, define and review a Git LFS tracking rule in
 `.gitattributes`; do not commit large binaries first and migrate them later.
 
 Run `python scripts/validate_registry.py` to check manifest YAML and expected
-registry structure. The validator requires PyYAML (`python -m pip install pyyaml`).
+catalog structure. The validator requires PyYAML (`python -m pip install pyyaml`).
 
 Use [`scripts/raw_catalog.py`](scripts/raw_catalog.py) to fetch, publish,
 resolve, and inspect server artifacts in the ignored repository hierarchy. See the
@@ -223,4 +230,4 @@ and resolve through the official Drive API with locally supplied credentials.
 1. Add a manifest containing authoritative recording and ground-truth links.
 2. Add one configuration directory per supported VINS implementation.
 3. Replace placeholders only with traceable, reviewed settings.
-4. Add or update a test suite and validate the registry.
+4. Add or update a test suite and validate the catalog.

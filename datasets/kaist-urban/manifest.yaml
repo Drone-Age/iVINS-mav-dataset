@@ -1,6 +1,6 @@
 schema_version: 1
 dataset: kaist-urban
-profile: null
+profile: all
 status: available
 description: "KAIST Complex Urban autonomous-driving sequences cataloged by OpenVINS."
 homepage: "https://sites.google.com/view/complex-urban-dataset"

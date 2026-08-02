@@ -3,7 +3,7 @@
 Status: Not available yet.
 
 No substantive configuration files are currently registered for `dev_03`.
-Legacy directories named `dev_3` exist only as placeholders; mapping `dev_3`
-to displayed profile `dev_03` is pending confirmation.
+Canonical `dev_03` directories currently contain placeholders only. The former
+`dev_3` value remains an alias through Client 1.x.
 
 See the [equipment configuration template](equipment-configuration.md).

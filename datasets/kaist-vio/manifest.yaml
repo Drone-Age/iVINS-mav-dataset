@@ -1,6 +1,6 @@
 schema_version: 1
 dataset: kaist-vio
-profile: null
+profile: all
 status: available
 description: "KAIST indoor MAV visual-inertial sequences cataloged by OpenVINS."
 homepage: "https://github.com/url-kaist/kaistviodataset"

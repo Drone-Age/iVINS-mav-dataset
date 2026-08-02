@@ -14,7 +14,8 @@ import unittest
 from werkzeug.serving import make_server
 
 REPO = Path(__file__).resolve().parents[1]
-SERVER_REPO = REPO.parent / "iVINS-mav-dataset-server"
+SERVER_REPO = Path(os.environ.get("DSM_SERVER_REPO", REPO.parent / "server"))
+sys.path.insert(0, str(SERVER_REPO))
 SERVER_SPEC = importlib.util.spec_from_file_location("dataset_server_v1", SERVER_REPO / "server.py")
 SERVER = importlib.util.module_from_spec(SERVER_SPEC)
 SERVER_SPEC.loader.exec_module(SERVER)
@@ -24,16 +25,16 @@ class V1IntegrationTest(unittest.TestCase):
     def test_publish_snapshot_import_fetch_byte_identical(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            os.environ["IVINS_API_KEY"] = "integration-key"
-            os.environ["IVINS_DATA_ROOT"] = str(root / "server")
-            os.environ["IVINS_DATABASE"] = str(root / "server" / "catalog.sqlite3")
+            os.environ["DSM_DATA_ROOT"] = str(root / "server")
+            os.environ["DSM_DATABASE"] = str(root / "server" / "catalog.sqlite3")
+            _, integration_key = SERVER.api_keys.create_api_key("integration", "admin")
             httpd = make_server("127.0.0.1", 0, SERVER.app, threaded=True)
             thread = threading.Thread(target=httpd.serve_forever, daemon=True)
             thread.start()
             base = f"http://127.0.0.1:{httpd.server_port}"
             artifact = REPO / "tests" / "fixtures" / "artifact.bin"
             metadata = REPO / "tests" / "fixtures" / "public-metadata.json"
-            env = {**os.environ, "IVINS_DATASET_SERVER_URL": base}
+            env = {**os.environ, "DSM_SERVER_URL": base}
             command = [
                 sys.executable, str(REPO / "scripts" / "raw_catalog.py"),
                 "--registry-root", str(REPO), "--raw-root", str(root / "client"),
@@ -43,12 +44,15 @@ class V1IntegrationTest(unittest.TestCase):
             try:
                 denied = subprocess.run(command, capture_output=True, text=True, env=env)
                 self.assertEqual(2, denied.returncode)
-                self.assertNotIn("integration-key", denied.stdout + denied.stderr)
-                env["IVINS_DATASET_SERVER_TOKEN"] = "integration-key"
+                self.assertNotIn(integration_key, denied.stdout + denied.stderr)
+                env["DSM_SERVER_TOKEN"] = integration_key
                 published = subprocess.run(command, check=True, capture_output=True, text=True, env=env)
                 self.assertEqual("published", json.loads(published.stdout)["state"])
 
-                snapshot = SERVER.app.test_client().get("/v1/catalog").json
+                snapshot = SERVER.app.test_client().get(
+                    "/v1/catalog",
+                    headers={"Authorization": f"Bearer {integration_key}"},
+                ).json
                 admin_spec = importlib.util.spec_from_file_location(
                     "catalog_admin", REPO / "scripts" / "catalog_admin.py"
                 )
@@ -78,6 +82,8 @@ class V1IntegrationTest(unittest.TestCase):
             finally:
                 httpd.shutdown()
                 thread.join(timeout=5)
+                os.environ.pop("DSM_DATA_ROOT", None)
+                os.environ.pop("DSM_DATABASE", None)
 
 
 if __name__ == "__main__":

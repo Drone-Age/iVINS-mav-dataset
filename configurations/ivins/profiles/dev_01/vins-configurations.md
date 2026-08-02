@@ -1,12 +1,11 @@
 # iVINS dev_01 VINS configurations
 
-Status: A legacy candidate exists; profile mapping is pending confirmation.
+Status: A canonical candidate exists; runtime validation is pending.
 
 | Implementation | Parameter Directory | Status |
 |---|---|---|
-| OpenVINS | [Legacy `dev_0` parameter directory](../../OpenVINS/dev_0/) | Pending confirmation |
+| OpenVINS | [Canonical `dev_01` parameter directory](../../OpenVINS/dev_01/) | Pending validation |
 
 The linked directory contains the estimator and Kalibr chain templates currently
-available for legacy `dev_0`. This index does not establish that `dev_0` is
-equivalent to displayed profile `dev_01` or that the templates are runtime
-validated.
+available for canonical `dev_01`. The old `dev_0` value is a compatibility
+alias; the templates are not yet runtime validated.

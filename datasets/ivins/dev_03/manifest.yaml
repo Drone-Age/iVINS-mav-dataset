@@ -1,0 +1,8 @@
+schema_version: 1
+dataset: ivins
+profile: dev_03
+status: placeholder
+description: "Catalog placeholder for iVINS dev_03 recordings."
+recordings: []
+maintainer_notes: "Publish authoritative links and checksums after the recordings are approved."
+

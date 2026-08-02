@@ -1,6 +1,6 @@
 schema_version: 1
 dataset: rpng-openvins
-profile: null
+profile: all
 status: available
 description: "RPNG OpenVINS ArUco and Ironsides sequences."
 homepage: "https://docs.openvins.com/gs-datasets.html"

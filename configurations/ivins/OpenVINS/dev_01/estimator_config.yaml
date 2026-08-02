@@ -1,0 +1,9 @@
+# TEMPLATE ONLY — not a calibrated or runnable estimator configuration.
+# Replace every null value using reviewed OpenVINS settings for the dev_01 device.
+template: true
+profile: dev_01
+implementation: OpenVINS
+max_cameras: null
+use_stereo: null
+calibration_source: null
+

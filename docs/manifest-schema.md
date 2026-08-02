@@ -70,7 +70,7 @@ have been reviewed.
 - `kv.<motion>[.<variant>]`: KAIST VIO, using `c`, `i`, `r`, or `s` for
   circle, infinite, rotation, or square and `f` or `h` for fast or head motion.
 - `iv.<profile-kind>.<profile-number>.<scenario>.<sequence>`: iVINS recordings;
-  `iv.dev.4.ff.1` identifies legacy profile `dev_4`, `flight_field`, sequence
+  `iv.dev.4.ff.1` identifies legacy profile `dev_04`, `flight_field`, sequence
   `01`. The `ff` token is reserved for `flight_field`.
 
 Once assigned, a `standard_id` must not be renamed or reused. The source

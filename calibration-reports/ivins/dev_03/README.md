@@ -3,6 +3,6 @@
 Status: Not available yet.
 
 No calibration report is currently registered for displayed profile `dev_03`.
-Mapping the legacy `dev_3` placeholder to `dev_03` is pending confirmation.
+The former `dev_3` placeholder is mapped to canonical `dev_03`.
 See the
 [profile configuration catalog](../../../configurations/ivins/profiles/dev_03/README.md).

@@ -1,6 +1,6 @@
 schema_version: 1
 dataset: tum-vi
-profile: null
+profile: all
 status: available
 description: "TUM Visual-Inertial room sequences cataloged by OpenVINS."
 homepage: "https://cvg.cit.tum.de/data/datasets/visual-inertial-dataset"

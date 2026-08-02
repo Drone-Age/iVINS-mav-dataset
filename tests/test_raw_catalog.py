@@ -398,8 +398,8 @@ class RawCatalogTest(unittest.TestCase):
         }
         self.write_manifest([record])
         environment = os.environ.copy()
-        environment["IVINS_ONEDRIVE_TOKEN"] = "offline-token"
-        environment["IVINS_ONEDRIVE_API_ROOT"] = self.base_url + "/v1.0"
+        environment["DSM_ONEDRIVE_TOKEN"] = "offline-token"
+        environment["DSM_ONEDRIVE_API_ROOT"] = self.base_url + "/v1.0"
         metadata = json.loads(self.run_cli(
             "resolve-source", "x.onedrive", "--format", "rosbag", env=environment
         ).stdout)
@@ -465,7 +465,7 @@ class RawCatalogTest(unittest.TestCase):
         }
         with self.assertRaises(RAW_CATALOG.CandidateError) as absent:
             RAW_CATALOG.resolve_google_drive_folder(resolver, api_key="", token="")
-        self.assertIn("IVINS_GOOGLE_DRIVE_API_KEY", str(absent.exception))
+        self.assertIn("DSM_GOOGLE_DRIVE_API_KEY", str(absent.exception))
         result = RAW_CATALOG.resolve_google_drive_folder(
             resolver, api_key="offline-key", api_root=self.base_url + "/drive/v3"
         )
