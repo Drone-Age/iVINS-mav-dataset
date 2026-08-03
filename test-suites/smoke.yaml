@@ -1,5 +1,19 @@
-schema_version: 1
+schema_version: "1.0"
 name: smoke
-description: "Starter suite; add cases only after recordings and configurations are reviewed."
-cases: []
+version: "1.0.0"
+description: "Dataset smoke gate for validated hardware/runtime profiles."
+cases:
+  - dataset_id: iv.dev.4.ff.1
+    implementation: vins-neo
+    acceptance:
+      required_topic_min_messages:
+        camera: 1
+        imu: 1
+      minimum_odometry_messages: 10
+      odometry_timestamps_monotonic: true
+      finite_position_orientation: true
+      processes_alive_until_bag_complete: true
+      timeout_seconds: 900
+      ground_truth_required: false
+      delta_xy_xyz_blocking: false
 

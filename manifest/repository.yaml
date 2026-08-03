@@ -1,7 +1,7 @@
 schema_version: "1.0"
 repository: DataSetsManager/client
 display_name: DataSetsManager Client
-version: 1.0.0
+version: 1.1.0
 owner: NeoUKR
 change_authority: NeoUKR
 default_branch: main
@@ -11,3 +11,5 @@ contracts:
   dataset_manifest: schemas/dataset-manifest.schema.json
   profile_aliases: schemas/profile-aliases.schema.json
   family_profiles: schemas/family-profiles.schema.json
+  runtime_profile: schemas/runtime-profile.schema.json
+  test_suite: schemas/test-suite.schema.json

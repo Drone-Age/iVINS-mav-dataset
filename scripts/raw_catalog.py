@@ -25,12 +25,24 @@ from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.request import Request, urlopen
 
 try:
-    from .env_compat import value as env_value
+    from .env_compat import (
+        TransportSecurityError,
+        require_secure_bearer_transport,
+        value as env_value,
+    )
 except ImportError:
     try:
-        from scripts.env_compat import value as env_value
+        from scripts.env_compat import (
+            TransportSecurityError,
+            require_secure_bearer_transport,
+            value as env_value,
+        )
     except ImportError:  # direct script execution
-        from env_compat import value as env_value
+        from env_compat import (
+            TransportSecurityError,
+            require_secure_bearer_transport,
+            value as env_value,
+        )
 
 try:
     import yaml
@@ -1017,6 +1029,10 @@ def server_request(
     url: str, method: str = "GET", payload: bytes | None = None,
     token: str | None = None, content_type: str = "application/json",
 ) -> tuple[object, dict[str, str]]:
+    try:
+        require_secure_bearer_transport(url, token)
+    except TransportSecurityError as exc:
+        raise CatalogError(str(exc)) from exc
     headers = {"Accept": "application/json"}
     if payload is not None:
         headers["Content-Type"] = content_type
@@ -1069,6 +1085,10 @@ def fetch_from_server(
         request_headers = {"Accept": "application/octet-stream"}
         token = env_value(TOKEN_ENV, LEGACY_TOKEN_ENV)
         if token:
+            try:
+                require_secure_bearer_transport(url, token)
+            except TransportSecurityError as exc:
+                raise CatalogError(str(exc)) from exc
             request_headers["Authorization"] = f"Bearer {token}"
         request_value = Request(url, headers=request_headers)
         with os.fdopen(fd, "wb") as stream, urlopen(request_value, timeout=60) as response:
@@ -1118,6 +1138,10 @@ def fetch_from_server(
 
 
 def upload_file(url: str, source: Path, token: str) -> dict[str, object]:
+    try:
+        require_secure_bearer_transport(url, token)
+    except TransportSecurityError as exc:
+        raise CatalogError(str(exc)) from exc
     parsed = urlparse(url)
     connection_type = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
     connection = connection_type(parsed.hostname, parsed.port, timeout=60)

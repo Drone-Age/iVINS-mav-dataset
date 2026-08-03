@@ -1,0 +1,27 @@
+schema_version: "1.0"
+profile: dev_04
+status: validated
+hardware:
+  camera:
+    identity: dev_04.camera0
+    model: unspecified
+    calibration: configurations/ivins/kalibr/dev_04/try1/data-camchain-imucam.yaml
+  imu:
+    identity: dev_04.imu0
+    model: unspecified
+    calibration: configurations/ivins/kalibr/dev_04/try1/data-imu.yaml
+topics:
+  camera: /cam0/image_raw
+  imu: /imu0
+  odometry: /vins_estimator/odometry
+implementations:
+  vins-neo:
+    config: configurations/ivins/VINS-NEO/dev_04/ivins_dev04_config.yaml
+    launch_package: vins_estimator
+    launch_file: vins_neo.launch.py
+    launch_arguments:
+      use_sim_time: true
+      log_level: info
+      logging_period_ms: 2000
+compatible_dataset_ids:
+  - iv.dev.4.ff.1

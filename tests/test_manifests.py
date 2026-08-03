@@ -30,6 +30,18 @@ class ManifestTest(unittest.TestCase):
             with self.subTest(manifest=str(manifest.relative_to(ROOT))):
                 jsonschema.validate(yaml.safe_load(manifest.read_text(encoding="utf-8")), schema)
 
+    def test_runtime_profiles_and_suites(self):
+        runtime_schema = json.loads(
+            (ROOT / "schemas/runtime-profile.schema.json").read_text(encoding="utf-8")
+        )
+        suite_schema = json.loads(
+            (ROOT / "schemas/test-suite.schema.json").read_text(encoding="utf-8")
+        )
+        for profile in sorted((ROOT / "runtime-profiles").glob("*.yaml")):
+            jsonschema.validate(yaml.safe_load(profile.read_text(encoding="utf-8")), runtime_schema)
+        for suite in sorted((ROOT / "test-suites").glob("*.yaml")):
+            jsonschema.validate(yaml.safe_load(suite.read_text(encoding="utf-8")), suite_schema)
+
     def test_contract_fixtures(self):
         fixtures = {
             "dataset-manifest.schema.json": "dataset-manifest.valid.json",
