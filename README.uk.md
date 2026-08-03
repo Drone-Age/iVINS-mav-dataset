@@ -2,7 +2,7 @@
 
 [English](README.md) | **Українська**
 
-Поточна версія Client: **1.0.0**. Канонічний CLI — `dsm-client`; сервер є
+Поточна версія Client: **1.1.0**. Канонічний CLI — `dsm-client`; сервер є
 єдиним джерелом опублікованого стану, а цей репозиторій містить manifests,
 configs і детермінований generated catalog.
 
@@ -10,9 +10,27 @@ configs і детермінований generated catalog.
 python -m pip install -e .
 dsm-client sync
 dsm-client fetch iv.dev.4.ff.1 --format rosbag
+dsm-client prepare-run iv.dev.4.ff.1 `
+  --implementation vins-neo --suite smoke --format rosbag2
 dsm-client publish ID --format rosbag --version 1 --path FILE --metadata META.json
 dsm-client validate
 ```
+
+## Runtime-профілі та dataset runs
+
+`prepare-run` визначає hardware-профіль з immutable manifest Dataset Server.
+Параметр `--profile` є лише assertion і завершується помилкою при розбіжності.
+Перший валідований runtime-профіль — `dev_04`; `dev_4` залишається alias. Для
+інших профілів повертається явне `runtime profile unavailable`, доки їхні
+sensor/config contracts не пройдуть валідацію.
+
+Команда бере ключ лише з `DSM_SERVER_TOKEN`, відмовляється передавати його через
+HTTP (крім loopback test-server), перевіряє SHA-256 при кожному використанні
+кешу й повертає стабільний JSON із dataset/profile, artifact version/SHA/path,
+SHA конфігурації VINS, topics, launch arguments і smoke acceptance settings.
+ROS1 bag конвертується зафіксованим `rosbags==0.11.3`; SHA source і converted
+artifact зберігаються окремо. Малі або невалідні fixtures не можуть пройти
+реальний gate. Див. [контракт runtime run](docs/runtime-runs.uk.md).
 
 Канонічні змінні: `DSM_SERVER_URL`, `DSM_SERVER_TOKEN`, `DSM_RAW_ROOT`.
 Старі `IVINS_*` приймаються до Client 2.0 з попередженням; `DSM_*` має вищий

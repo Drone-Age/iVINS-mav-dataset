@@ -20,11 +20,13 @@ flowchart TB
   CLI["CLI dsm-client"] --> Validate["Validator catalog і profiles"]
   CLI --> Sync["Детермінований catalog importer"]
   CLI --> Raw["Fetch, conversion і publish workflows"]
+  CLI --> Prepare["Runtime profile і prepare-run"]
   Manifests["Маніфести datasets і configurations"] --> Validate
   Aliases["Маніфест profile aliases"] --> Validate
   Families["Маніфест family profiles"] --> Validate
   Sync --> Generated["Двомовний generated catalog"]
   Raw --> Artifacts["Ігнорована локальна hierarchy artifacts"]
+  Prepare --> Artifacts
 ```
 
 ## Потік catalog і artifact data
@@ -52,7 +54,7 @@ flowchart LR
   Python --> CLI["Встановлений dsm-client"]
   CLI --> Checkout["Версіоновані manifests і configs"]
   CLI --> Local["datasets/*/artifacts, ігноровані Git"]
-  CLI -->|"HTTP /v1 з memory-only token"| Server["Runtime сервера"]
+  CLI -->|"HTTPS /v1 з environment-only token"| Server["Runtime сервера"]
 ```
 
 ## Взаємодія репозиторіїв

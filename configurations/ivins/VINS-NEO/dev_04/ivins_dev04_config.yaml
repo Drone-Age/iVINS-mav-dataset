@@ -1,9 +1,8 @@
 %YAML:1.0
 
-# VINS-NEO configuration candidate for iVINS dev_04.
-# The current values preserve the shared VINS-Mono-style baseline.
-# TODO: verify this schema and required keys against the exact pinned VINS-NEO
-# revision before using it; no implementation-specific values are assumed here.
+# Validated VINS-NEO runtime configuration for iVINS dev_04.
+# Runtime identity, compatible datasets and launch settings are versioned in
+# runtime-profiles/dev_04.yaml.
 
 #common parameters
 imu_topic: "/imu0"

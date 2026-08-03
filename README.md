@@ -2,7 +2,7 @@
 
 **English** | [Українська](README.uk.md)
 
-Current Client version: **1.0.0**.
+Current Client version: **1.1.0**.
 
 > Dataset Server v1 is the source of truth for published metadata and binaries.
 > See the generated [public catalog](CATALOG.md).
@@ -15,6 +15,8 @@ dsm-client sync
 dsm-client sync --check
 dsm-client fetch iv.dev.4.ff.1 --format rosbag
 dsm-client fetch iv.dev.4.ff.1 --format rosbag2
+dsm-client prepare-run iv.dev.4.ff.1 \
+  --implementation vins-neo --suite smoke --format rosbag2
 dsm-client validate
 ```
 
@@ -40,6 +42,23 @@ without persisting the token. Run `import-catalog` after publication.
 
 The former scripts and `IVINS_*` environment variables remain compatibility
 interfaces through Client 1.x. `DSM_*` always takes precedence.
+
+## Runtime profiles and dataset runs
+
+`prepare-run` derives the hardware profile from the immutable Dataset Server
+manifest. `--profile` is only an assertion and fails on disagreement. The first
+validated runtime profile is `dev_04`; `dev_4` remains an alias. Other profiles
+fail explicitly with `runtime profile unavailable` until their sensor/config
+contracts are validated.
+
+The command authenticates only with `DSM_SERVER_TOKEN`, refuses to send that
+token over plain HTTP except to a loopback test-server, verifies every cached
+artifact by SHA-256, and emits stable JSON containing the dataset/profile,
+artifact version/SHA/path, VINS config SHA, topics, launch arguments and smoke
+acceptance settings. A published ROS1 bag is converted with pinned
+`rosbags==0.11.3`; source and converted SHA-256 values remain separate. Tiny or
+invalid bag fixtures cannot qualify a real run. See the
+[runtime run contract](docs/runtime-runs.md).
 
 This repository is a client catalog for evaluating multiple visual-inertial navigation
 systems (VINS) against public and iVINS MAV recordings. Dataset recordings are

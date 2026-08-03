@@ -20,11 +20,13 @@ flowchart TB
   CLI["dsm-client CLI"] --> Validate["Catalog and profile validator"]
   CLI --> Sync["Deterministic catalog importer"]
   CLI --> Raw["Fetch, conversion and publish workflows"]
+  CLI --> Prepare["Runtime profile and prepare-run"]
   Manifests["Dataset and configuration manifests"] --> Validate
   Aliases["Profile alias manifest"] --> Validate
   Families["Family profile manifest"] --> Validate
   Sync --> Generated["Bilingual generated catalog"]
   Raw --> Artifacts["Ignored local artifact hierarchy"]
+  Prepare --> Artifacts
 ```
 
 ## Catalog and artifact data flow
@@ -52,7 +54,7 @@ flowchart LR
   Python --> CLI["Installed dsm-client"]
   CLI --> Checkout["Versioned manifests and configs"]
   CLI --> Local["datasets/*/artifacts ignored by Git"]
-  CLI -->|"HTTP /v1 with memory-only token"| Server["Server runtime"]
+  CLI -->|"HTTPS /v1 with environment-only token"| Server["Server runtime"]
 ```
 
 ## Repository interactions

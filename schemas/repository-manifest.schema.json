@@ -9,7 +9,7 @@
     "schema_version": {"const": "1.0"},
     "repository": {"const": "DataSetsManager/client"},
     "display_name": {"type": "string", "minLength": 1},
-    "version": {"const": "1.0.0"},
+    "version": {"const": "1.1.0"},
     "owner": {"const": "NeoUKR"},
     "change_authority": {"const": "NeoUKR"},
     "default_branch": {"const": "main"},

@@ -83,6 +83,66 @@ class V1IntegrationTest(unittest.TestCase):
                     hashlib.sha256(artifact.read_bytes()).hexdigest(),
                     json.loads(fetched.stdout)["sha256"],
                 )
+
+                prepare_command = [
+                    sys.executable, "-m", "dsm_client.cli", "prepare-run",
+                    "iv.dev.4.ff.1", "--implementation", "vins-neo",
+                    "--suite", "smoke", "--format", "rosbag",
+                    "--server-url", base, "--cache-dir", str(root / "run-cache"),
+                    "--allow-test-fixture",
+                ]
+                no_token = {key: value for key, value in env.items() if key != "DSM_SERVER_TOKEN"}
+                denied_prepare = subprocess.run(
+                    prepare_command, cwd=REPO, capture_output=True, text=True, env=no_token
+                )
+                self.assertEqual(2, denied_prepare.returncode)
+                self.assertIn("DSM_SERVER_TOKEN is required", denied_prepare.stderr)
+
+                wrong_token = {**env, "DSM_SERVER_TOKEN": "dsm_invalid"}
+                unauthorized = subprocess.run(
+                    prepare_command, cwd=REPO, capture_output=True, text=True, env=wrong_token
+                )
+                self.assertEqual(2, unauthorized.returncode)
+                self.assertIn("Dataset Server request failed (401)", unauthorized.stderr)
+                self.assertNotIn("dsm_invalid", unauthorized.stdout + unauthorized.stderr)
+
+                prepared = subprocess.run(
+                    prepare_command, cwd=REPO, check=True, capture_output=True, text=True, env=env
+                )
+                run_manifest = json.loads(prepared.stdout)
+                self.assertEqual("dev_04", run_manifest["dataset"]["profile"])
+                self.assertEqual("vins-neo", run_manifest["implementation"])
+                self.assertEqual("1", run_manifest["artifact"]["version"])
+                self.assertEqual(
+                    hashlib.sha256(artifact.read_bytes()).hexdigest(),
+                    run_manifest["artifact"]["sha256"],
+                )
+                self.assertEqual(10, run_manifest["acceptance"]["minimum_odometry_messages"])
+
+                real_gate = subprocess.run(
+                    [
+                        *prepare_command[:-1],
+                        "--cache-dir", str(root / "real-run-cache"),
+                    ],
+                    cwd=REPO, capture_output=True, text=True, env=env,
+                )
+                self.assertEqual(2, real_gate.returncode)
+                self.assertIn("fixture-sized artifact is forbidden", real_gate.stderr)
+
+                cached_path = Path(run_manifest["artifact"]["path"])
+                cached_path.write_bytes(b"corrupt")
+                corrupt = subprocess.run(
+                    prepare_command, cwd=REPO, capture_output=True, text=True, env=env
+                )
+                self.assertEqual(2, corrupt.returncode)
+                self.assertIn("checksum mismatch in cached artifact", corrupt.stderr)
+
+                mismatch = subprocess.run(
+                    [*prepare_command, "--profile", "dev_03"],
+                    cwd=REPO, capture_output=True, text=True, env=env,
+                )
+                self.assertEqual(2, mismatch.returncode)
+                self.assertIn("dataset/profile mismatch", mismatch.stderr)
             finally:
                 httpd.shutdown()
                 thread.join(timeout=5)
